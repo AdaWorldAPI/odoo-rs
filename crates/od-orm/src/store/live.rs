@@ -10,7 +10,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::fmt::Write;
 use std::rc::Rc;
 
-use ruff_python_polyfill::{ops, Args, Ctx, Date, DateTime, Env, Exc, Records, Value, R};
+use ruff_python_polyfill::{ops, Args, Ctx, Date, DateTime, Dict, Env, Exc, Records, Value, R};
 use serde_json::{json, Map, Value as Json};
 
 use super::{plain, single, Held, Place, Row, Slot, State, Store};
@@ -116,6 +116,12 @@ impl Drop for Asking<'_> {
 }
 
 impl Live {
+    /// Whether the store has of a record what the database has: it was read or inserted.
+    pub(super) fn has(&self, model: &str, id: i64) -> bool {
+        let kept = self.kept.borrow();
+        kept.get(model).is_some_and(|kept| kept.get(id).is_some())
+    }
+
     pub(super) fn new(database: Rc<dyn Database>, models: BTreeMap<String, String>) -> Self {
         Self {
             database: RefCell::new(database),
@@ -1209,24 +1215,26 @@ impl Store {
     /// The text of a record in a language, or in English where it has none.
     pub(super) fn of_language(
         &self,
+        ctx: &Ctx,
         live: &Live,
-        model: &str,
-        id: i64,
+        (model, id): (&str, i64),
         field: &Field,
         language: &str,
         env: &Rc<Env>,
     ) -> R {
         let name = &field.name;
-        if self
-            .unwritten(live, model, id)?
-            .iter()
-            .any(|(n, _)| n == name)
-        {
-            return Err(Exc::not_lowered(format!(
-                "{model}.{name} in {language} while it changes"
-            )));
-        }
         let own = format!("{name}@{language}");
+        let unwritten = self.unwritten(live, model, id)?;
+        let is_of = |text: &str| text.split('@').next() == Some(name);
+        match unwritten.iter().find(|(text, _)| is_of(text)) {
+            Some((text, _)) if *text == own => {}
+            // It is gone in all of them.
+            Some((text, None)) if text == name => return Ok(Self::empty(field, env)),
+            Some(_) if !live.has(model, id) => {}
+            // The database has what is left of the others.
+            Some(_) => self.store_row(ctx, live, model, id, false)?,
+            None => {}
+        }
         if self.slot(model, id, &own).is_none() {
             let table = self.0.registry.table(model);
             let value = match live.near_object(&table, id, name)? {
@@ -1250,6 +1258,112 @@ impl Store {
         }
         let slot = self.slot(model, id, &own);
         Ok(slot.map_or_else(|| Self::empty(field, env), |slot| slot.shown(field, env)))
+    }
+
+    /// What the column of a translated text has: a text for each language.
+    fn stored_texts(&self, live: &Live, model: &str, id: i64, name: &str) -> R<Map<String, Json>> {
+        let table = self.0.registry.table(model);
+        let rows = live.run(&format!("SELECT \"{name}\" FROM {table} WHERE id = {id}"))?;
+        Ok(match rows.rows.first().and_then(|row| row.first()) {
+            Some(Cell::Json(Json::Object(texts))) => texts.clone(),
+            _ => Map::new(),
+        })
+    }
+
+    /// Whether the language is there for users. What nobody reads in English is written in
+    /// English too.
+    fn speaks_english(live: &Live) -> R<bool> {
+        let rows = live.run("SELECT id FROM res_lang WHERE code = 'en_US' AND active")?;
+        Ok(!rows.rows.is_empty())
+    }
+
+    /// `BaseString.write`: a text that is stored gets a new one in the language of `env`,
+    /// and where there is none yet or none is left, in all.
+    pub(super) fn assign_text(
+        &self,
+        ctx: &Ctx,
+        live: &Live,
+        (model, id): (&str, i64),
+        field: &Field,
+        value: &Value,
+        env: &Rc<Env>,
+    ) -> R<()> {
+        let name = &field.name;
+        let value = self.convert(ctx, &single(model, id, env), name, value)?;
+        if self.read(ctx, model, id, name, env)?.py_eq(&value) {
+            return Ok(());
+        }
+        let language = self.other_language(field, env);
+        let own = language.map(|language| format!("{name}@{language}"));
+        // What was given in another language is stored before.
+        let is_of = |text: &str| text.split('@').next() == Some(name);
+        let waits = self.unwritten(live, model, id)?;
+        if live.has(model, id) && waits.iter().any(|(text, _)| is_of(text)) {
+            self.store_row(ctx, live, model, id, false)?;
+        }
+        // A text that was read can be that of another language, which this one changes.
+        self.forget_languages(model, id, name, |slot| slot.loaded);
+        let stored = self.stored_texts(live, model, id, name)?;
+        let is_none = matches!(value, Value::None | Value::Bool(false));
+        // The terms of a text in HTML keep their translations.
+        if field.lacks("translate") && !is_none && !stored.is_empty() {
+            let this = own.as_deref().map_or("en_US", |own| &own[name.len() + 1..]);
+            let mut texts = Dict::default();
+            for (language, text) in &stored {
+                texts.insert(Value::str(language.as_str()), plain(text)?)?;
+            }
+            let given = Args::new()
+                .pos(Value::dict(texts))
+                .pos(value.clone())
+                .pos(Value::str(this));
+            let record = single(model, id, env);
+            let changed = ops::call_method(ctx, &record, "_terms_changed", given)?;
+            let changed: Vec<_> = changed.with_dict(|texts| {
+                let each = texts.map.iter();
+                each.map(|(key, text)| (key.0.clone(), text.clone()))
+                    .collect()
+            });
+            for (language, text) in changed {
+                let slot = Slot::of(Some(field), text);
+                match &language {
+                    Value::Str(language) if &**language == "en_US" => {
+                        self.put_slot(model, id, name, slot);
+                    }
+                    language => {
+                        let language = ruff_python_polyfill::format::str(language);
+                        self.put_slot(model, id, &format!("{name}@{language}"), slot);
+                    }
+                }
+            }
+            live.changed(model, id);
+            self.mark_after(model, id, name);
+            return Ok(());
+        }
+        let slot = Slot::of(Some(field), value);
+        if is_none || stored.is_empty() || own.is_none() {
+            self.put_slot(model, id, name, slot.clone());
+        }
+        match own {
+            // None is left in any of them.
+            _ if is_none => self.forget_languages(model, id, name, |_| true),
+            Some(own) => self.put_slot(model, id, &own, slot),
+            None => {}
+        }
+        live.changed(model, id);
+        self.mark_after(model, id, name);
+        Ok(())
+    }
+
+    /// Forget such texts of languages that are here of a field.
+    fn forget_languages(&self, model: &str, id: i64, name: &str, such: fn(&Slot) -> bool) {
+        let mut rows = self.0.rows.borrow_mut();
+        if let Some(mut row) = rows.get_mut(model).and_then(|rows| rows.get_mut(id)) {
+            row.each(|of, slot| {
+                if of.split_once('@').is_some_and(|(of, _)| of == name) && such(slot) {
+                    slot.clear();
+                }
+            });
+        }
     }
 
     /// What `ir.default` has for a user in a company.
@@ -1664,8 +1778,10 @@ impl Store {
                 continue;
             };
             let has_place = field.relation.is_some() || columns.is_some_and(|c| c.contains_key(of));
-            // A text in another language is only read.
-            let elsewhere = company.is_some() != field.company_dependent;
+            let elsewhere = match company {
+                Some(_) => !field.company_dependent && !field.is_translated(),
+                None => field.company_dependent,
+            };
             if !row.present
                 || slot.state != State::Current
                 || !field.stored
@@ -1729,18 +1845,27 @@ impl Store {
         let table = self.0.registry.table(model);
         let (mut row, mut relations) = (Map::new(), Vec::new());
         let mut of_companies: BTreeMap<&str, Map<String, Json>> = BTreeMap::new();
+        let mut of_languages: BTreeMap<&str, Map<String, Json>> = BTreeMap::new();
         let unwritten = self.unwritten(live, model, id)?;
         for (name, value) in &unwritten {
             if let Some((of, company)) = name.split_once('@') {
                 let value = value.as_ref().unwrap_or(&Value::None);
-                let value = self.encode(ctx, model, id, self.known(model, of)?, value)?;
-                let all = of_companies.entry(of).or_default();
+                let field = self.known(model, of)?;
+                let value = self.encode(ctx, model, id, field, value)?;
+                let all = match field.company_dependent {
+                    true => of_companies.entry(of).or_default(),
+                    false => of_languages.entry(of).or_default(),
+                };
                 all.insert(company.to_owned(), value);
                 continue;
             }
             let field = self.known(model, name)?;
             if NOT_READ.contains(&field.kind.as_str()) {
-                let written = of_bytes(field, value.as_ref());
+                let none = match value {
+                    Some(value) if field.kind == "properties" => !ops::truth(value)?,
+                    _ => false,
+                };
+                let written = of_bytes(field, value.as_ref().filter(|_| !none));
                 let written =
                     written.ok_or_else(|| Exc::not_lowered(format!("writing {model}.{name}")))?;
                 row.insert(name.clone(), written);
@@ -1759,15 +1884,18 @@ impl Store {
                 .and_then(|columns| columns.get(name))
                 .is_some_and(|kind| kind == "jsonb")
                 && field.kind != "json";
-            // The column has the other languages too, and what Odoo makes of
-            // them is not here.
-            if translated && !new {
-                return Err(Exc::not_lowered(format!(
-                    "changing {model}.{name}, which has a text for each language"
-                )));
-            }
             let value = match value {
-                Json::String(text) if translated => json!({ "en_US": text }),
+                Json::String(text) if translated && new => {
+                    let own = self.other_language(field, &self.env());
+                    let all = ["en_US"].into_iter().chain(own.as_deref());
+                    let all = all.map(|language| (language.to_owned(), text.clone().into()));
+                    Json::Object(all.collect())
+                }
+                text @ Json::String(_) if translated => {
+                    let all = of_languages.entry(name).or_default();
+                    all.insert("en_US".to_owned(), text);
+                    continue;
+                }
                 value => value,
             };
             row.insert(name.clone(), value);
@@ -1776,6 +1904,18 @@ impl Store {
             let field = self.known(model, name)?;
             let all = self.of_companies(ctx, live, model, id, field, new)?;
             row.insert(name.to_owned(), all);
+        }
+        let mut in_english = Vec::new();
+        for (name, new) in of_languages {
+            let mut all = self.stored_texts(live, model, id, name)?;
+            let text = new.values().next().cloned().unwrap_or_default();
+            if all.is_empty() || !new.contains_key("en_US") && !Self::speaks_english(live)? {
+                // What is known of it in English is no longer so.
+                in_english.push((name.to_owned(), decode(self.known(model, name)?, &text)?));
+                all.insert("en_US".to_owned(), text);
+            }
+            all.extend(new);
+            row.insert(name.to_owned(), all.into());
         }
         // Whoever called `write` on it wrote it, and the session what it computed.
         // It stays noted until the row is written, for a write that fails and
@@ -1866,6 +2006,16 @@ impl Store {
         for (name, value) in unwritten {
             kept.insert(&name, value);
         }
+        for (name, value) in &in_english {
+            kept.insert(name, value.clone());
+        }
+        for (name, value) in in_english {
+            let slot = match value {
+                Some(value) => Slot::of(self.0.registry.field(model, &name), value),
+                None => Slot::null(),
+            };
+            self.put_slot(model, id, &name, slot);
+        }
         live.written.borrow_mut().remove(&wrote);
         live.changed.borrow_mut().remove(&wrote);
         Ok(())
@@ -1874,30 +2024,41 @@ impl Store {
     /// `Properties._compute`, where the record that defines the properties defines none:
     /// then there is no value. One with properties stays due, for [`Self::refuse_unknown`].
     fn without_properties(&self, ctx: &Ctx, env: &Rc<Env>) -> R<()> {
-        let sudo = Rc::new(Env {
-            su: true,
-            ..(**env).clone()
-        });
         for (model, id, name) in self.waiting(None, |_, f| f.kind == "properties") {
             let field = self.known(&model, &name)?;
-            let of = |what: &str| field.own.get(what).and_then(|of| of.as_str());
-            let (Some(record), Some(definition)) =
-                (of("definition_record"), of("definition_record_field"))
-            else {
-                continue;
-            };
-            let defines = match self.read(ctx, &model, id, record, &sudo)? {
-                Value::Records(r) => match r.ids.first() {
-                    Some(defining) => self.read(ctx, &r.model, *defining, definition, &sudo)?,
-                    None => Value::None,
-                },
-                _ => Value::None,
-            };
-            if !ops::truth(&defines)? {
+            if !self.has_properties(ctx, &model, id, field, env)? {
                 self.put(&model, id, &name, Value::None);
             }
         }
         Ok(())
+    }
+
+    /// Whether a record can have properties at all: what defines them has some.
+    pub(super) fn has_properties(
+        &self,
+        ctx: &Ctx,
+        model: &str,
+        id: i64,
+        field: &Field,
+        env: &Rc<Env>,
+    ) -> R<bool> {
+        let sudo = Rc::new(Env {
+            su: true,
+            ..(**env).clone()
+        });
+        let of = |what: &str| field.own.get(what).and_then(|of| of.as_str());
+        let (Some(record), Some(definition)) =
+            (of("definition_record"), of("definition_record_field"))
+        else {
+            return Ok(true);
+        };
+        let Value::Records(of) = self.read(ctx, model, id, record, &sudo)? else {
+            return Ok(false);
+        };
+        match of.ids.first() {
+            Some(defining) => ops::truth(&self.read(ctx, &of.model, *defining, definition, &sudo)?),
+            None => Ok(false),
+        }
     }
 
     /// A column whose value is due and whose method is not compiled would keep a

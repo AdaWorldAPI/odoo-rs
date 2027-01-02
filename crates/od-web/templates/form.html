@@ -22,6 +22,8 @@
 <input id="{{ f.name }}" name="{{ f.name }}" value="{{ value }}" type="number" step="any" class="number" aria-label="{{ f.caption }}">
 {%- when Input::Day with (value) %}
 <input id="{{ f.name }}" name="{{ f.name }}" value="{{ value }}" type="date" aria-label="{{ f.caption }}">
+{%- when Input::Moment with (value) %}
+<input id="{{ f.name }}" name="{{ f.name }}" value="{{ value }}" type="datetime-local" aria-label="{{ f.caption }}">
 {%- when Input::Tick with (ticked) %}
 <input type="hidden" name="{{ f.name }}.is" value=""><input id="{{ f.name }}" name="{{ f.name }}" type="checkbox"{% if ticked %} checked{% endif %} aria-label="{{ f.caption }}">
 {%- when Input::One with (all) %}
@@ -37,6 +39,15 @@
 {%- endmatch %}
 {%- endmatch %}
 {%- endmacro -%}
+{%- macro fields(all) %}
+<div class="fields">
+{%- for f in all %}
+{%- if f.input.is_some() || !f.text.is_empty() %}
+<div class="field{% if self.is_wrong(f.name) %} wrong{% endif %}">{% if !f.caption.is_empty() %}<label for="{{ f.name }}">{{ f.caption }}</label>{% endif %}{% call field(f) %}</div>
+{%- endif %}
+{%- endfor %}
+</div>
+{%- endmacro -%}
 <div class="a2-duo halves">
 <section class="work" aria-label="{{ title }}">
 <h1>{{ title }}</h1>
@@ -50,13 +61,11 @@
 {%- for (at, names) in page.offers.iter().enumerate() %}
 <datalist id="offers{{ at }}">{% for name in names %}<option value="{{ name }}"></option>{% endfor %}</datalist>
 {%- endfor %}
-<div class="fields">
-{%- for f in page.head %}
-{%- if f.input.is_some() || !f.text.is_empty() %}
-<div class="field{% if self.is_wrong(f.name) %} wrong{% endif %}"><label for="{{ f.name }}">{{ f.caption }}</label>{% call field(f) %}</div>
+{%- call fields(page.head) %}
+{%- if let Some((caption, all)) = page.first %}
+<h2>{{ caption }}</h2>
+{%- call fields(all) %}
 {%- endif %}
-{%- endfor %}
-</div>
 {%- for list in page.lists %}
 <h2>{{ list.caption }}</h2>
 <div class="list">
@@ -66,7 +75,7 @@
 {%- for row in list.rows %}
 <tr class="{{ self::kind_of(row) }}">
 {%- for (at, cell) in row.cells.iter().enumerate() -%}
-<td class="c-{{ list.columns[at].kind }}{% if cell.is_none() %} empty{% endif %}" data-caption="{{ list.columns[at].text }}">{% if let Some(f) = cell %}{% call field(f) %}{% endif %}</td>
+<td class="c-{{ list.columns[at].kind }}{% if self::is_empty(cell) %} empty{% endif %}" data-caption="{{ list.columns[at].text }}">{% if let Some(f) = cell %}{% call field(f) %}{% endif %}</td>
 {%- endfor -%}
 <td class="ends">{% if !list.adds.is_empty() %}<button type="submit" name="press" value="drop:{{ list.name }}:{{ row.key }}" class="drop" formnovalidate title="Zeile löschen" aria-label="Zeile löschen">×</button>{% endif %}</td>
 </tr>
@@ -88,15 +97,9 @@
 </tbody>
 </table>
 {%- endif %}
-{%- for (caption, fields) in page.more %}
-<details class="lines"{% if self.has_wrong(fields) %} open{% endif %}><summary>{{ caption }}</summary>
-<div class="fields">
-{%- for f in fields %}
-{%- if f.input.is_some() || !f.text.is_empty() %}
-<div class="field{% if self.is_wrong(f.name) %} wrong{% endif %}"><label for="{{ f.name }}">{{ f.caption }}</label>{% call field(f) %}</div>
-{%- endif %}
-{%- endfor %}
-</div>
+{%- for (caption, all) in page.more %}
+<details class="lines"{% if self.has_wrong(all) %} open{% endif %}><summary>{{ caption }}</summary>
+{%- call fields(all) %}
 </details>
 {%- endfor %}
 <p class="save"><button type="submit" name="save" value="1" data-do="{{ address }}">Speichern</button> <button type="submit" name="again" class="other" formnovalidate>Neu berechnen</button> <a href="{{ back }}">Verwerfen</a></p>

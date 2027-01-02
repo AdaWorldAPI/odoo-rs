@@ -228,7 +228,9 @@ def card(record, view):
             elif child.get("widget") in (None, "one2many") and (listed := child.find("list")) is not None:
                 lists.append(of_list(listed, record[name], values))
             elif text := of_form(form, name, child):
-                found.append([child.get("string") or labels.get(name) or names[name]["string"], str(text)])
+                # What only says something beside another field has no name there.
+                beside = name not in labels and node.tag in ("div", "span") and record._fields[name].readonly
+                found.append([child.get("string") or labels.get(name) or ("" if beside else names[name]["string"]), str(text)])
         return found
 
     parts = [[record.name or "", fields(tree.find(".//sheet"), {})]]

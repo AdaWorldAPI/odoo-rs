@@ -542,8 +542,12 @@ fn done(database: &Rc<dyn Database>, context: Context, action: &Action) -> Done<
     let installed = guard::installed(&**database)?;
     guard::addons(&installed)?;
     guard::check(&**database, &installed, company, model, ids)?;
-    if matches!(action, Action::Form { .. }) && model == PARTNER {
-        guard::contacts(&installed)?;
+    if matches!(action, Action::Form { .. }) {
+        match model {
+            PARTNER => guard::contacts(&installed)?,
+            PRODUCT => guard::products(&installed)?,
+            _ => {}
+        }
     }
     let session = Session::new(context, company, &installed, database)?;
     if action.renders() {
@@ -681,6 +685,60 @@ fn company_of(database: &dyn Database, user: i32, action: &Action) -> Done<i32> 
     })
 }
 
+/// What a field that somebody added may say that is not asked for here.
+const NOT_READ: [&str; 17] = [
+    "domain",
+    "group_expand",
+    "help",
+    "index",
+    "manual",
+    "required",
+    "sanitize",
+    "sanitize_attributes",
+    "sanitize_form",
+    "sanitize_overridable",
+    "sanitize_style",
+    "sanitize_tags",
+    "selection",
+    "size",
+    "strip_classes",
+    "strip_style",
+    "depends",
+];
+
+/// What is known of such a field besides: whether each language has a text of its own, as
+/// a whole or, where a function says how, by its terms.
+fn told_of(translated: &str) -> serde_json::Map<String, serde_json::Value> {
+    let mut not_read = NOT_READ.to_vec();
+    let mut own = serde_json::Map::new();
+    match translated {
+        "" => {}
+        "standard" => {
+            own.insert("translate".to_owned(), true.into());
+        }
+        _ => not_read.push("translate"),
+    }
+    own.insert("?".to_owned(), serde_json::json!(not_read));
+    own
+}
+
+/// Odoo's class for the fields of a type, which Odoo's own fields have too.
+fn class_of(kind: &str) -> String {
+    let mut lines = FIELDS.lines().filter(|l| !l.starts_with('#'));
+    let columns: Vec<&str> = lines.next().unwrap_or_default().split('\t').collect();
+    let at = |name| columns.iter().position(|c| *c == name);
+    let (Some(of_kind), Some(of_class)) = (at("type"), at("class")) else {
+        return String::new();
+    };
+    let class = lines.find_map(|line| {
+        let cells: Vec<&str> = line.split('\t').collect();
+        // A picture is of the type of other files.
+        let is_it = cells.get(of_kind) == Some(&kind) && !cells[of_class].ends_with(".Image");
+        is_it.then(|| format!("odoo.orm.{}", cells[of_class]))
+    });
+    class.unwrap_or_default()
+}
+
 /// The fields that somebody added to this database, such as one for each plan
 /// of analytic accounts.
 fn own_fields(database: &dyn Database) -> Done<Vec<(String, Field)>> {
@@ -690,11 +748,12 @@ fn own_fields(database: &dyn Database) -> Done<Vec<(String, Field)>> {
                         OR ttype IN ('one2many', 'many2many') OR COALESCE(company_dependent, false),
                       COALESCE(currency_field, CASE WHEN ttype = 'monetary' THEN (
                         SELECT c.name FROM ir_model_fields c WHERE c.model = f.model AND c.name IN ('currency_id', 'x_currency_id')
-                         ORDER BY c.name LIMIT 1) END, '')::text
+                         ORDER BY c.name LIMIT 1) END, '')::text,
+                      COALESCE(translate, '')::text
                  FROM ir_model_fields f WHERE state = 'manual' ORDER BY model, name";
     let mut own = Vec::new();
     for row in database.query(sql)?.rows {
-        let [Cell::Text(model), Cell::Text(name), Cell::Text(kind), Cell::Text(comodel), Cell::Text(ondelete), Cell::Bool(stored), Cell::Bool(copied), Cell::Bool(readonly), Cell::Bool(by_a_rule), Cell::Text(currency_field)] =
+        let [Cell::Text(model), Cell::Text(name), Cell::Text(kind), Cell::Text(comodel), Cell::Text(ondelete), Cell::Bool(stored), Cell::Bool(copied), Cell::Bool(readonly), Cell::Bool(by_a_rule), Cell::Text(currency_field), Cell::Text(translated)] =
             &row[..]
         else {
             return Err(ActionError::Unsupported(format!("the field {row:?}")));
@@ -718,6 +777,8 @@ fn own_fields(database: &dyn Database) -> Done<Vec<(String, Field)>> {
             stored: *stored,
             copied: *copied,
             readonly: *readonly,
+            class: class_of(kind),
+            own: told_of(translated),
             ..Field::default()
         };
         own.push((model.clone(), field));
@@ -1122,5 +1183,27 @@ impl Session {
         };
         let id = |id: &i64| i32::try_from(*id).map_err(|e| Exc::type_error(e.to_string()));
         records.ids.iter().map(id).collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Only a text that somebody had translated has one for each language.
+    #[test]
+    fn a_field_of_the_database_is_translated_where_it_says_so() {
+        let told = |translated| {
+            let own = told_of(translated);
+            let says = own.get("translate").is_some_and(|by| by == true);
+            let not_read = own["?"].as_array().unwrap();
+            (says, not_read.iter().any(|name| name == "translate"))
+        };
+        assert_eq!(told(""), (false, false));
+        assert_eq!(told("standard"), (true, false));
+        assert_eq!(told("html_translate"), (false, true));
+        assert_eq!(class_of("many2one"), "odoo.orm.fields_relational.Many2one");
+        assert_eq!(class_of("binary"), "odoo.orm.fields_binary.Binary");
+        assert_eq!(class_of("other"), "");
     }
 }

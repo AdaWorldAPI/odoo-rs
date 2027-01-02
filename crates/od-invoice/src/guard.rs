@@ -11,8 +11,8 @@ use std::sync::{Mutex, PoisonError};
 use od_orm::database::{Cell, Database};
 
 use crate::{
-    array, ActionError, Done, FULL, LINE, MOVE, PARTIAL, PARTNER, PAYMENT, REGISTER, REVERSAL,
-    STATEMENT, TRANSACTION,
+    array, ActionError, Done, FULL, LINE, MOVE, PARTIAL, PARTNER, PAYMENT, PRODUCT, REGISTER,
+    REVERSAL, STATEMENT, TRANSACTION,
 };
 
 const HARVEST: &str = include_str!("../../../harvest/lower/odoo.overrides.tsv");
@@ -117,6 +117,26 @@ fn of_contacts(model: &str, name: &str, kind: &str) -> bool {
 /// Refuse a contact where an addon has rules for it that nobody has reviewed.
 pub(crate) fn contacts(installed: &BTreeSet<String>) -> Done<()> {
     told(&read(HARVEST, installed, of_contacts)).map_or(Ok(()), refused)
+}
+
+/// What is written with a product.
+const OF_PRODUCTS: &[&str] = &[
+    PRODUCT,
+    "product.product",
+    "product.template.attribute.line",
+    "product.template.attribute.value",
+    "product.pricelist.item",
+    "product.combo.item",
+];
+
+/// Refuse a product where an addon has rules for it that nobody has reviewed. Any other
+/// redefinition refuses the addon as a whole.
+pub(crate) fn products(installed: &BTreeSet<String>) -> Done<()> {
+    let own = |model: &str, _: &str, kind: &str| {
+        ["constrains", "computed", "ondelete", "onchange"].contains(&kind)
+            && OF_PRODUCTS.contains(&model)
+    };
+    told(&read(HARVEST, installed, own)).map_or(Ok(()), refused)
 }
 
 /// The same for a document, which writes nothing.
@@ -245,8 +265,8 @@ pub(crate) fn check(
     for [of, addon, what, condition] in rows(REFUSED) {
         let of_these = match of {
             "company" => true,
-            // What its moves need, a contact does not.
-            "books" => model != PARTNER,
+            // What its moves need, neither a contact nor a product does.
+            "books" => ![PARTNER, PRODUCT].contains(&model),
             "document" => false,
             _ if none => false,
             "payment" => model == PAYMENT,

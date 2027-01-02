@@ -102,7 +102,7 @@ def onchange(model):
 rows, orders, checks, deletions = [], [], [], []
 for model in sorted(os.environ["REGISTRY_MODELS"].split()):
     # Odoo sets the last two when it loads the model.
-    orders.append([model, "?" * isinstance(inspect.getattr_static(type(env[model]), "_order"), property) + env[model]._order, env[model]._rec_name, env[model]._active_name, flag(env[model]._transient), flag(env[model]._abstract), env[model]._table, env[model]._table_query and "?", env[model]._depends and "?", " ".join(sorted({c._name for c in type(env[model]).__mro__ if getattr(c, "_name", None)} - {model})), onchange(env[model]), flag(env[model]._allow_sudo_commands)])
+    orders.append([model, "?" * isinstance(inspect.getattr_static(type(env[model]), "_order"), property) + env[model]._order, env[model]._rec_name, env[model]._active_name, flag(env[model]._transient), flag(env[model]._abstract), env[model]._table, env[model]._table_query and "?", env[model]._depends and "?", " ".join(sorted({c._name for c in type(env[model]).__mro__ if getattr(c, "_name", None)} - {model})), onchange(env[model]), flag(env[model]._allow_sudo_commands), flag(env[model]._check_company_auto)])
     for check in env[model]._constraint_methods:
         # One whose fields a function names is wrapped once they are known.
         inner = [c.cell_contents for c in check.__closure__ or () if callable(c.cell_contents)] if check.__name__ == "wrapper" else []
@@ -126,7 +126,7 @@ for model in sorted(os.environ["REGISTRY_MODELS"].split()):
             f.search if isinstance(f.search, str) and not f.related else flag(f.search) and "?",
             f"{type(f).__module__}.{type(f).__qualname__}".removeprefix("odoo.orm."), own(f),
         ])
-for name, columns, table in (("fields.tsv", COLUMNS, rows), ("models.tsv", ["model", "order", "rec_name", "active_name", "transient", "abstract", "table", "table_query", "depends", "derives", "onchange", "allow_sudo_commands"], orders), ("constraints.tsv", ["model", "method", "fields"], checks), ("ondelete.tsv", ["model", "method"], deletions)):
+for name, columns, table in (("fields.tsv", COLUMNS, rows), ("models.tsv", ["model", "order", "rec_name", "active_name", "transient", "abstract", "table", "table_query", "depends", "derives", "onchange", "allow_sudo_commands", "check_company_auto"], orders), ("constraints.tsv", ["model", "method", "fields"], checks), ("ondelete.tsv", ["model", "method"], deletions)):
     out = open(os.path.join(os.environ["REGISTRY_OUT"], name), "w")
     out.write(f"# Odoo {release.version} at 9cd6f090a8a21d9531c70ceec7f5c51271e24168, module `account` and what it needs. By scripts/oracle/export_registry.py.\n")
     out.write("\t".join(columns) + "\n")

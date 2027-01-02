@@ -18,6 +18,10 @@ parts = "odoo.addons."
 # What an invoice needs for its tax, discount, rounding and payment term lines and its totals.
 roots = [
     "odoo.orm.fields.Field._description_type", "odoo.orm.fields.Field._search_related", "odoo.orm.fields_numeric.Monetary._description_currency_field", "odoo.orm.fields_numeric.Float._description_digits", "odoo.orm.fields_numeric.Float._description_min_display_digits", "mail.thread._compute_field_value", "account.account.tag._compute_display_name", "mail.message._compute_account_audit_log_move_id", "mail.message._compute_account_audit_log_restricted", "mail.message._compute_account_audit_log_preview", "mail.message._compute_account_audit_log_partner_id", "mail.message._compute_account_audit_log_account_id", "mail.message._compute_account_audit_log_tax_id", "mail.message._compute_account_audit_log_company_id", "res.company._compute_catchall", "res.company._compute_bounce", "odoo.tools.misc.Callbacks", "odoo.tools.misc.Callbacks.add", "odoo.tools.misc.Callbacks.run", "odoo.tools.misc.Callbacks.clear", "odoo.orm.registry.Registry.get_field_trigger_tree", "mail.thread.create", "mail.thread.write", "mail.thread._track_finalize", "mail.thread._message_log", "mail.thread._message_log_batch", "mail.thread.message_post", "mail.thread.message_notify", "account.move._creation_message", "base._mail_track",
+    # How a text with translated terms is changed.
+    "base._terms_changed",
+    # A default that a method gives.
+    "res.partner._default_category",
     # What the registry names as the search of a field.
     "account.account._search_account_root", "account.account._search_code", "account.account._search_display_name", "account.account._search_include_initial_balance", "account.account._search_internal_group", "account.account._search_placeholder_code", "account.account._search_used", "account.analytic.line._search_analytic_profitability", "account.analytic.line._search_fiscal_date", "account.analytic.plan._search_root_id", "account.group._search_display_name", "account.move._search_journal_group_id", "account.move._search_move_sent_values", "account.move._search_next_payment_date", "account.move._search_reconciled_payment_ids", "account.move._search_secured", "account.move.line._search_account_id", "account.move.line._search_journal_group_id", "account.move.line._search_payment_date", "account.tax._search_price_include", "product.product._search_all_product_tag_ids", "product.product._search_display_name", "product.product._search_is_in_selected_section_of_order", "res.company._search_display_name", "res.currency.rate._search_display_name", "res.groups._search_all_implied_by_ids", "res.groups._search_all_implied_ids", "res.groups._search_all_user_ids", "res.groups._search_full_name", "res.partner.bank._search_acc_number", "res.partner.category._search_display_name", "res.users._search_all_group_ids", "res.users._search_display_name", "res.users._search_res_users_settings_id",
     # What fields of products, units and countries are computed by.
@@ -615,6 +619,26 @@ roots = [
     "res.partner.check_vat_th", "res.partner.check_vat_de", "res.partner.check_vat_il", "res.partner.check_vat_ma", "res.partner.format_vat_sm",
     "res.partner.check_vat_tw",
     "res.partner.create", "res.partner.write", "res.partner._onchange_company_id", "res.partner._onchange_country_id", "res.partner._onchange_phone_validation", "res.partner._onchange_state", "res.partner._onchange_vat", "res.partner._onchange_verify_peppol_status", "res.partner.onchange_company_type", "res.partner.onchange_parent_id", "res.partner._inverse_vat", "res.partner._inverse_product_pricelist", "res.partner._check_peppol_fields", "mail.thread.phone._compute_phone_sanitized", "mail.thread.blacklist._compute_email_normalized", "res.partner._compute_vies_valid", "res.partner._compute_perform_vies_validation", "properties.base.definition.mixin._compute_properties_base_definition_id", "res.partner.bank._check_iban", "res.partner.bank._check_journal_id",
+    # What a field gets for itself. A list of what scripts/oracle/export_defaults.py finds.
+    "account.account._default_of_company_ids", "account.account._default_of_display_mapping_tab", "account.analytic.account._default_of_company_id", "account.analytic.applicability._default_of_company_id", "account.analytic.distribution.model._default_of_analytic_precision",
+    "account.analytic.distribution.model._default_of_company_id", "account.analytic.line._default_of_analytic_precision", "account.analytic.line._default_of_company_id", "account.analytic.line._default_of_user_id", "account.fiscal.position._default_of_company_id",
+    "account.group._default_of_company_id", "account.journal._default_of_company_id", "account.lock_exception._default_of_company_id", "account.lock_exception._default_of_user_id", "account.move.line._default_of_analytic_precision",
+    "account.tax._default_of_company_id", "account.tax.group._default_of_company_id", "ir.attachment._default_of_company_id", "ir.cron._default_of_user_id", "ir.sequence._default_of_company_id",
+    "mail.alias._default_of_alias_domain_id", "payment.provider._default_of_company_id", "product.pricelist._default_of_company_id", "product.supplierinfo._default_of_company_id", "product.supplierinfo._default_of_currency_id",
+    "product.template._default_of_supplier_taxes_id", "product.template._default_of_taxes_id", "product.uom._default_of_company_id", "res.company._default_of_alias_domain_id", "res.company._default_of_currency_id",
+    "res.company._default_of_paperformat_id", "res.currency.rate._default_of_company_id", "res.partner._default_of_display_invoice_edi_format", "res.partner._default_of_tz", "res.users._default_of_company_id",
+    "res.users._default_of_company_ids", "res.users._default_of_group_ids", "snailmail.letter._default_of_color", "snailmail.letter._default_of_company_id", "snailmail.letter._default_of_cover",
+    "snailmail.letter._default_of_duplex",
+    # A product is made and changed in its form.
+    "product.attribute._compute_products", "product.attribute._compute_number_related_products", "product.attribute.value._compute_is_used_on_products",
+    "product.uom._compute_display_name", "product.uom._check_barcode_uniqueness",
+    "product.template._compute_can_image_1024_be_zoomed", "product.product._compute_can_image_1024_be_zoomed", "product.product._compute_can_image_variant_1024_be_zoomed",
+    "product.template._get_default_uom_id", "product.pricelist.item._default_pricelist_id", "product.template.attribute.value._get_default_color", "product.pricelist.item._compute_rule_tip",
+    "product.template.create", "product.template.write", "product.template._check_barcode_uniqueness", "product.template._check_combo_ids_not_empty", "product.template._check_sale_combo_ids", "product.template._check_uom_not_in_invoice", "product.template._onchange_standard_price", "product.template._onchange_default_code", "product.template._onchange_type", "product.template._onchange_uom_id", "product.template._set_barcode", "product.template._set_default_code", "product.template._set_standard_price", "product.template._set_volume", "product.template._set_weight", "product.template._prepare_variant_values",
+    "product.product.create", "product.product.write", "product.product.unlink", "product.product._check_barcode_uniqueness", "product.product._check_company_id", "product.product._set_product_lst_price",
+    "product.template.attribute.line.create", "product.template.attribute.line.write", "product.template.attribute.line.unlink", "product.template.attribute.line._onchange_attribute_id", "product.template.attribute.line._check_valid_values",
+    "product.template.attribute.value.create", "product.template.attribute.value.write", "product.template.attribute.value.unlink", "product.template.attribute.value._check_valid_values",
+    "product.pricelist.item.create", "product.pricelist.item.write", "product.pricelist.item._inverse_price_markup", "product.pricelist.item._compute_is_pricelist_required", "product.pricelist.item._check_base_pricelist_id", "product.pricelist.item._check_date_range", "product.pricelist.item._check_margin", "product.pricelist.item._check_pricelist_recursion", "product.pricelist.item._check_product_consistency", "product.pricelist.item._onchange_base", "product.pricelist.item._onchange_base_pricelist_id", "product.pricelist.item._onchange_compute_price", "product.pricelist.item._onchange_display_applied_on", "product.pricelist.item._onchange_price_round", "product.pricelist.item._onchange_product_id", "product.pricelist.item._onchange_product_tmpl_id", "product.pricelist.item._onchange_rule_content", "product.pricelist.item._onchange_validity_period",
     "account.payment._search_reconciled_invoice_ids",
     "account.payment.action_cancel",
     "account.payment.action_draft",
@@ -817,10 +841,10 @@ named = [
 classes = [
     "collections.abc", "odoo.orm.commands", "odoo.orm.domains", "odoo.orm.identifiers",
     "odoo.tools.misc.OrderedSet", "odoo.tools.misc.StackMap", "odoo.tools.misc.unquote", "odoo.tools.misc._PrintfArgs", "odoo.tools.misc.ReadonlyDict", "odoo.tools.misc.Callbacks", "odoo.orm.registry.Registry", "odoo.orm.registry.TriggerTree", "odoo.tools.query.Query", "odoo.tools.sql.SQL",
-    "odoo_rs.lxml.Element", "odoo_rs.lxml.Address", "odoo_rs.lxml.Line", "odoo_rs.lxml.QName", "odoo_rs.lxml.HTMLParser", "odoo_rs.lxml.XMLParser", "odoo_rs.lxml.Pictures", "odoo_rs.files.BytesIO", "odoo_rs.text.Zones", "odoo_rs.files.OdooPdfFileReader", "odoo_rs.files.OdooPdfFileWriter", "odoo.addons.account_edi_ubl_cii.models.account_edi_common.FloatFmt",
+    "odoo_rs.lxml.Element", "odoo_rs.lxml.Address", "odoo_rs.lxml.Line", "odoo_rs.lxml.QName", "odoo_rs.lxml.HTMLParser", "odoo_rs.lxml.XMLParser", "odoo_rs.lxml.Pictures", "odoo_rs.files.BytesIO", "odoo_rs.text.Zones", "odoo_rs.zones.Zone", "odoo_rs.zones.Aware", "odoo_rs.terms.html_terms", "odoo_rs.terms_of.Terms", "odoo_rs.close.SequenceMatcher", "odoo_rs.files.OdooPdfFileReader", "odoo_rs.files.OdooPdfFileWriter", "odoo.addons.account_edi_ubl_cii.models.account_edi_common.FloatFmt",
     # Which module of stdnum has the numbers of a country.
     "stdnum.countries.AdNrt", "stdnum.countries.AlNipt", "stdnum.countries.ArCuit", "stdnum.countries.AtUid", "stdnum.countries.AuAbn", "stdnum.countries.BeVat", "stdnum.countries.BgVat", "stdnum.countries.BrCnpj", "stdnum.countries.BrCpf", "stdnum.countries.ByUnp", "stdnum.countries.CaBn", "stdnum.countries.ChVat", "stdnum.countries.ClRut", "stdnum.countries.CnUscc", "stdnum.countries.CoNit", "stdnum.countries.CrCpj", "stdnum.countries.CyVat", "stdnum.countries.CzDic", "stdnum.countries.DeStnr", "stdnum.countries.DeVat", "stdnum.countries.DkCvr", "stdnum.countries.DoCedula", "stdnum.countries.DoRnc", "stdnum.countries.DzNif", "stdnum.countries.EcRuc", "stdnum.countries.EeKmkr", "stdnum.countries.EgTn", "stdnum.countries.EsNif", "stdnum.countries.FiAlv", "stdnum.countries.FoVn", "stdnum.countries.FrTva", "stdnum.countries.GbVat", "stdnum.countries.GhTin", "stdnum.countries.GnNifp", "stdnum.countries.GrVat", "stdnum.countries.GtNit", "stdnum.countries.HrOib", "stdnum.countries.HuAnum", "stdnum.countries.IdNpwp", "stdnum.countries.IeVat", "stdnum.countries.IlHp", "stdnum.countries.IlIdnr", "stdnum.countries.InGstin", "stdnum.countries.IsVsk", "stdnum.countries.ItIva", "stdnum.countries.JpCn", "stdnum.countries.KePin", "stdnum.countries.KrBrn", "stdnum.countries.LtPvm", "stdnum.countries.LuTva", "stdnum.countries.LvPvn", "stdnum.countries.MaIce", "stdnum.countries.McTva", "stdnum.countries.MePib", "stdnum.countries.MkEdb", "stdnum.countries.MtVat", "stdnum.countries.MxRfc", "stdnum.countries.NlBtw", "stdnum.countries.NoMva", "stdnum.countries.NzIrd", "stdnum.countries.PeRuc", "stdnum.countries.PlNip", "stdnum.countries.PtNif", "stdnum.countries.PyRuc", "stdnum.countries.RoCf", "stdnum.countries.RsPib", "stdnum.countries.RuInn", "stdnum.countries.SeVat", "stdnum.countries.SgUen", "stdnum.countries.SiDdv", "stdnum.countries.SkDph", "stdnum.countries.SmCoe", "stdnum.countries.SvNit", "stdnum.countries.ThTin", "stdnum.countries.TnMf", "stdnum.countries.TrTckimlik", "stdnum.countries.TrVkn", "stdnum.countries.TwUbn", "stdnum.countries.UyRut", "stdnum.countries.VeRif", "stdnum.countries.VnMst", "stdnum.de.stnr._Format", "stdnum.th.tin._Moa", "stdnum.th.tin._Pin",
-    "odoo_rs.addresses.AddrlistClass", "odoo_rs.url.URL", "odoo_rs.phone.PhoneNumber",
+    "odoo_rs.addresses.AddrlistClass", "odoo_rs.url.URL", "odoo_rs.phone.PhoneNumber", "odoo.orm.fields_properties.Property",
     "odoo.tools.set_expression", "odoo.addons.base.models.res_lang.LangData", "odoo.addons.base.models.res_lang.LangDataDict", "odoo.tools.translate.LazyGettext", "odoo.tools.translate.LazyTranslate",
     # What a field is, by its type.
     "odoo.orm.fields.Field", "odoo.orm.fields_misc.Boolean", "odoo.orm.fields_misc.Json", "odoo.orm.fields_misc.Id", "odoo.orm.fields_numeric.Integer", "odoo.orm.fields_numeric.Float", "odoo.orm.fields_numeric.Monetary", "odoo.orm.fields_textual.BaseString", "odoo.orm.fields_textual.Char", "odoo.orm.fields_textual.Text", "odoo.orm.fields_textual.Html", "odoo.orm.fields_temporal.Date", "odoo.orm.fields_selection.Selection", "odoo.orm.fields_relational._Relational", "odoo.orm.fields_relational.Many2one", "odoo.orm.fields_relational._RelationalMulti", "odoo.orm.fields_relational.One2many", "odoo.orm.fields_relational.Many2many", "odoo.orm.fields_relational.PrefetchMany2one", "odoo.orm.fields_relational.PrefetchX2many", "odoo.orm.fields_binary.Binary", "odoo.orm.fields_binary.Image", "odoo.orm.fields_reference.Reference", "odoo.orm.fields_reference.Many2oneReference", "odoo.orm.fields_properties.Properties", "odoo.orm.fields_properties.PropertiesDefinition",
@@ -836,8 +860,14 @@ modules = [
     { name = "odoo_rs.files", path = "vendor/python/files_small.py", beside = true },
     { name = "odoo_rs.iban", path = "vendor/python/iban_small.py", beside = true },
     { name = "odoo_rs.text", path = "vendor/python/text_small.py", beside = true },
+    { name = "odoo_rs.zones", path = "vendor/python/zones_small.py", beside = true },
     { name = "odoo_rs.addresses", path = "vendor/python/addresses.py", beside = true },
     { name = "odoo_rs.url", path = "vendor/python/url_small.py", beside = true },
+    { name = "odoo_rs.terms", path = "vendor/python/terms_small.py", beside = true },
+    { name = "odoo_rs.close", path = "vendor/python/close.py", beside = true },
+    { name = "odoo_rs.terms_of", path = "harvest/registry/terms.py", beside = true },
+    { name = "odoo_rs.defaults", path = "harvest/registry/defaults.py", beside = true },
+    { name = "odoo_rs.tools", path = "vendor/python/tools_small.py", beside = true },
     { name = "odoo_rs.phone", path = "vendor/python/phone_small.py", beside = true },
     { name = "stdnum.ad.nrt", path = "vendor/python/stdnum/ad/nrt.py", beside = true },
     { name = "stdnum.al.nipt", path = "vendor/python/stdnum/al/nipt.py", beside = true },
@@ -1155,9 +1185,7 @@ modules = [
     { name = "odoo.addons.l10n_de.models.res_company", path = "addons/l10n_de/models/res_company.py" },
     { name = "odoo.addons.account.models.account_lock_exception", path = "addons/account/models/account_lock_exception.py" },
     { name = "odoo.addons.account.models.account_account_tag", path = "addons/account/models/account_account_tag.py" },
-    { name = "odoo.addons.account.models.product", path = "addons/account/models/product.py" },
     { name = "odoo.addons.l10n_de.models.ir_actions_report", path = "addons/l10n_de/models/ir_actions_report.py" },
-    { name = "odoo.addons.l10n_de.models.datev", path = "addons/l10n_de/models/datev.py" },
     { name = "odoo.addons.product.models.product_category", path = "addons/product/models/product_category.py" },
     { name = "odoo.addons.product.models.product_template", path = "addons/product/models/product_template.py" },
     { name = "odoo.addons.base.models.res_country", path = "odoo/addons/base/models/res_country.py" },
@@ -1166,9 +1194,16 @@ modules = [
     { name = "odoo.addons.product.models.product_product", path = "addons/product/models/product_product.py" },
     { name = "odoo.addons.product.models.product_pricelist", path = "addons/product/models/product_pricelist.py" },
     { name = "odoo.addons.product.models.product_pricelist_item", path = "addons/product/models/product_pricelist_item.py" },
+    { name = "odoo.addons.product.models.product_attribute", path = "addons/product/models/product_attribute.py" },
     { name = "odoo.addons.product.models.product_attribute_value", path = "addons/product/models/product_attribute_value.py" },
     { name = "odoo.addons.product.models.product_template_attribute_line", path = "addons/product/models/product_template_attribute_line.py" },
     { name = "odoo.addons.product.models.product_template_attribute_value", path = "addons/product/models/product_template_attribute_value.py" },
+    { name = "odoo.addons.product.models.product_uom", path = "addons/product/models/product_uom.py" },
+    { name = "odoo.addons.product.models.product_template_attribute_exclusion", path = "addons/product/models/product_template_attribute_exclusion.py" },
+    { name = "odoo.addons.product.models.product_combo", path = "addons/product/models/product_combo.py" },
+    { name = "odoo.addons.product.models.product_combo_item", path = "addons/product/models/product_combo_item.py" },
+    { name = "odoo.addons.account.models.product", path = "addons/account/models/product.py" },
+    { name = "odoo.addons.l10n_de.models.datev", path = "addons/l10n_de/models/datev.py" },
     { name = "odoo.addons.account.models.account_full_reconcile", path = "addons/account/models/account_full_reconcile.py" },
     { name = "odoo.addons.payment.models.payment_transaction", path = "addons/payment/models/payment_transaction.py" },
     { name = "odoo.addons.account_payment.models.payment_transaction", path = "addons/account_payment/models/payment_transaction.py" },
@@ -1248,6 +1283,9 @@ model = "base"
 # What a name outside the slice means: a primitive of ruff_python_polyfill, or
 # the module of the slice that defines it (Odoo re-exports most of its tools).
 [aliases]
+"pytz.utc.localize" = "odoo_rs.zones.localize"
+"pytz.timezone" = "odoo_rs.zones.timezone"
+"babel.dates.format_datetime" = "odoo_rs.zones.format_datetime"
 "pytz.all_timezones_set" = "odoo_rs.text.all_timezones_set"
 "datetime.datetime.utcnow" = "odoo_rs.text.utcnow"
 "odoo._" = "odoo.translate"
@@ -1343,8 +1381,6 @@ model = "base"
 "odoo._monkeypatches.werkzeug.BytesURL" = "odoo_rs.url.URL"
 "operator.methodcaller" = "odoo_rs.url.methodcaller"
 "werkzeug.urls.url_parse" = "odoo._monkeypatches.werkzeug.url_parse"
-# Who has no definition gives none.
-"odoo.orm.fields_properties.Property" = "typing.Never"
 "odoo.addons.account_peppol.models.res_company.phonenumbers.parse" = "odoo_rs.phone.parse"
 "odoo.addons.account_peppol.models.res_company.phonenumbers.is_valid_number" = "odoo_rs.phone.is_valid_number"
 "phonenumbers.parse" = "odoo_rs.phone.parse"
@@ -1357,6 +1393,11 @@ model = "base"
 "stdnum.util.get_cc_module" = "stdnum.countries.get_cc_module"
 "stdnum.get_cc_module" = "stdnum.countries.get_cc_module"
 "textwrap.shorten" = "odoo_rs.text.shorten"
+"odoo.tools.translate.avoid_pattern" = "odoo_rs.terms.avoid_pattern"
+"odoo.tools.translate.parse_html" = "odoo_rs.terms.parse_html"
+"odoo.tools.misc.SKIPPED_ELEMENT_TYPES" = "odoo_rs.lxml.SKIPPED_ELEMENT_TYPES"
+"itertools.product" = "odoo_rs.tools.product"
+"odoo.tools.mute_logger" = "odoo_rs.tools.mute_logger"
 "io.BytesIO" = "odoo_rs.files.BytesIO"
 "odoo.tools.pdf.OdooPdfFileReader" = "odoo_rs.files.OdooPdfFileReader"
 "odoo.tools.pdf.OdooPdfFileWriter" = "odoo_rs.files.OdooPdfFileWriter"
@@ -1476,7 +1517,7 @@ model = "base"
 # Answered by od-orm or by the crate that uses it, also where the slice defines
 # them: the ORM's own methods, SQL, and what an invoice under test does not reach.
 [boundary]
-functions = ["uuid.uuid4", "odoo.tools.safe_eval.check_values", "odoo_rs.template_key", "odoo_rs.template_text", "odoo_rs.refused", "werkzeug.datastructures.iter_multi_items", "time.monotonic", "odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "idna.encode", "lxml.html.fragment_fromstring", "traceback.format_exc", "odoo.tools.mimetypes.guess_mimetype", "lxml.html.tostring", "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", "base64.b64encode", "base64.b64decode", "requests.get", "odoo_rs.phone_number", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo_rs.pdf_with", "odoo_rs.pdf_files", "mimetypes.guess_type", "odoo.tools.image.ImageProcess", "PIL.Image.open", "odoo.tools.pdf.to_pdf_stream", "odoo.tools.pdf.add_banner", "odoo.tools.pdf.PdfFileReader", "odoo.tools.pdf.PdfFileWriter", "lxml.html.HTMLParser", "odoo.tools.reset_cached_properties", "odoo.tools.format_list", "html.unescape", "odoo.tools.misc.babel_locale_parse"]
+functions = ["uuid.uuid4", "random.randint", "odoo.tools.html_sanitize", "odoo.tools.is_image_size_above", "odoo.tools.safe_eval.check_values", "odoo_rs.template_key", "odoo_rs.template_text", "odoo_rs.refused", "odoo_rs.zone_named", "odoo_rs.wall_time", "odoo_rs.formatted_time", "werkzeug.datastructures.iter_multi_items", "time.monotonic", "odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "idna.encode", "lxml.html.fragment_fromstring", "traceback.format_exc", "odoo.tools.mimetypes.guess_mimetype", "lxml.html.tostring", "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", "base64.b64encode", "base64.b64decode", "requests.get", "odoo_rs.phone_number", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo_rs.pdf_with", "odoo_rs.pdf_files", "mimetypes.guess_type", "odoo.tools.image.ImageProcess", "PIL.Image.open", "odoo.tools.pdf.to_pdf_stream", "odoo.tools.pdf.add_banner", "odoo.tools.pdf.PdfFileReader", "odoo.tools.pdf.PdfFileWriter", "lxml.html.HTMLParser", "odoo.tools.reset_cached_properties", "odoo.tools.format_list", "html.unescape", "odoo.tools.misc.babel_locale_parse"]
 # What the ORM defines below the methods compiled here, and what it sets of a
 # model when it loads it.
 base = ["_onchange_methods", "_order", "_rec_name", "_active_name", "exists", "fetch", "with_prefetch", "with_user", "_compute_field_value", "_determine_fields_to_fetch", "copy", "copy_data", "create", "_prepare_create_values", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "_load_records", "modified", "new", "unlink", "write"]
@@ -1638,6 +1679,7 @@ ore = ["addons/account/models/product.py", "addons/account/models/decimal_precis
 "odoo.exceptions.UserError" = "Exception"
 "psycopg2.errors.ExclusionViolation" = "Exception"
 "psycopg2.errors.UniqueViolation" = "Exception"
+"psycopg2.errors.ForeignKeyViolation" = "Exception"
 "odoo.addons.base.models.ir_qweb.QWebError" = "Exception"
 "psycopg2.extensions.TransactionRollbackError" = "Exception"
 "zlib.error" = "Exception"

@@ -1,4 +1,4 @@
-# Fills in the form of moves, or with FORM_MODEL=account.payment of payments, new ones and some that are there, with Odoo's own stand-in
+# Fills in the form of moves, or with FORM_MODEL that of payments, contacts or products, new ones and some that are there, with Odoo's own stand-in
 # for its client, `odoo.tests.Form`, and writes them, a transaction each. Prints what was
 # done as od-edit takes it, after `EDIT `, with Odoo's message as one item more where it
 # refused it.
@@ -18,6 +18,23 @@ from odoo.tests.form import Form, O2MProxy
 
 # No mail leaves, as with od-edit: it stays in the queue.
 type(env["mail.mail"]).send_after_commit = lambda self: None
+
+
+def web_save(self, vals, specification, next_id=None, read=type(env["base"]).web_read):
+    """ Odoo's client has the form read again before the transaction ends, and od-edit reads
+    nothing. What is read computes, so it is computed in another order: a bank account that
+    nobody changed can then be one that this user changed. Here all is written first. """
+    saved = self
+    if self:
+        self.write(vals)
+    else:
+        saved = self.create(vals)
+    saved.env.flush_all()
+    return read(saved.with_context(bin_size=True), specification)
+
+
+for model in env.registry.values():
+    model.web_save = web_save
 
 
 def at_the_end(self, clear=type(env).clear):
@@ -474,6 +491,150 @@ def write_contact(partner, context, company):
     return attempt(act, ["form", on, steps], not partner)
 
 
+def sold(form, company, steps):
+    """ Some fields of a product, its attributes and its prices, one after the other. """
+    of_company = ["|", ("company_id", "=", False), ("company_id", "parent_of", company.ids)]
+    accounts = [("company_ids", "parent_of", company.ids), ("account_type", "not in", ("asset_receivable", "liability_payable", "asset_cash", "liability_credit_card", "off_balance"))]
+    relations = {
+        "company_id": ("res.company", [("id", "in", env.user.company_ids.ids)]),
+        "categ_id": ("product.category", []),
+        "uom_id": ("uom.uom", []),
+        "property_account_income_id": ("account.account", accounts),
+        "property_account_expense_id": ("account.account", accounts),
+    }
+    several = {
+        "taxes_id": ("account.tax", [("type_tax_use", "=", "sale"), *of_company]),
+        "supplier_taxes_id": ("account.tax", [("type_tax_use", "=", "purchase"), *of_company]),
+        "combo_ids": ("product.combo", of_company),
+    }
+    values = {
+        "name": lambda: rng.choice(["Tisch", "Stuhl & <b>", "Brett\u00a0 1", "x", False]),
+        "sale_ok": lambda: rng.random() < 0.5,
+        "purchase_ok": lambda: rng.random() < 0.5,
+        "type": lambda: rng.choice(["consu", "consu", "service", "combo"]),
+        "list_price": lambda: rng.choice([0.0, 19.99, 100.0, 1234.567, -5.0]),
+        "standard_price": lambda: rng.choice([0.0, 7.5, 99.994]),
+        "default_code": lambda: rng.choice(["R 1", "K-1", "a & b", False]),
+        "barcode": lambda: rng.choice(["4006381333931", "12345670", "x", False]),
+        "description": lambda: rng.choice(["Only <us>", "one\ntwo", "", "The best of them all\ntwo", "three\nThe best of all"]),
+        "weight": lambda: rng.choice([0.0, 1.5, 0.123456]),
+        "volume": lambda: rng.choice([0.0, 2.25]),
+    }
+    of_price = {
+        "compute_price": lambda: rng.choice(["fixed", "percentage", "formula"]),
+        "fixed_price": lambda: rng.choice([10.0, 99.994, 0.0]),
+        "percent_price": lambda: rng.choice([5.0, 12.5, 0.0]),
+        "min_quantity": lambda: rng.choice([0.0, 2.0, 10.5]),
+        "date_start": lambda: rng.choice(["2026-12-01 08:00:00", "2027-01-01 00:00:00", False]),
+        "date_end": lambda: rng.choice(["2026-12-31 22:59:59", "2027-12-31 22:59:59", False]),
+        "base": lambda: rng.choice(["list_price", "standard_price", "pricelist"]),
+        "price_discount": lambda: rng.choice([10.0, -3.5]),
+        "price_markup": lambda: rng.choice([20.0, 0.0]),
+        "price_round": lambda: rng.choice([0.0, 0.05, 1.0]),
+        "price_surcharge": lambda: rng.choice([1.0, -0.01]),
+    }
+
+    def related(of, name, model, domain):
+        if not of._get_modifier(name, "required") and rng.random() < 0.25:
+            return name, False, env[model]
+        found = one_of(model, domain, company)
+        return found and (name, found.id, found)
+
+    def choose(names):
+        for _ in range(20):
+            name = rng.choice(names)
+            if not may(form, name):
+                continue
+            if name in relations:
+                found = related(form, name, *relations[name])
+                if found:
+                    return found
+                continue
+            value = values[name]()
+            return name, value, as_html(value) if name == "description" else value
+        return None
+
+    def attribute(line, at):
+        if not line.attribute_id or not line.id and rng.random() < 0.3:
+            found = one_of("product.attribute", [], company)
+            steps.append({"line": ["attribute_line_ids", at, "attribute_id", found.id]})
+            line.attribute_id = found
+        some = list(env["product.attribute.value"].search([("attribute_id", "=", line.attribute_id.id)]))
+        some = rng.sample(some, rng.randint(0 if rng.random() < 0.1 or not some else 1, len(some)))
+        steps.append({"line": ["attribute_line_ids", at, "value_ids", [one.id for one in some]]})
+        line.value_ids.set(env["product.attribute.value"].union(*some))
+
+    def price(line, at):
+        for _ in range(rng.choice([1, 2, 3])):
+            name = rng.choice(["compute_price", "pricelist_id", "product_id", "base_pricelist_id", *of_price])
+            if not may(line, name):
+                continue
+            of = {
+                "pricelist_id": ("product.pricelist", [("company_id", "in", (company.id, False))]),
+                "base_pricelist_id": ("product.pricelist", [("company_id", "in", (company.id, False)), ("id", "!=", line.pricelist_id.id)]),
+                "product_id": ("product.product", [("product_tmpl_id", "=", form.id)]),
+            }.get(name)
+            if of:
+                found = related(line, name, *of)
+            else:
+                value = of_price[name]()
+                found = name, value, value
+            if found:
+                name, value, given = found
+                steps.append({"line": ["pricelist_rule_ids", at, name, value]})
+                setattr(line, name, given)
+
+    for _ in range(rng.choice([2, 4, 6, 9])):
+        what = rng.random()
+        of, change = ("attribute_line_ids", attribute) if what < 0.8 else ("pricelist_rule_ids", price)
+        if what < 0.6 or not may(form, of):
+            name = rng.choice(list(several))
+            if rng.random() < 0.2 and may(form, name):
+                some = list(env[several[name][0]].with_context(allowed_company_ids=company.ids).search(several[name][1], limit=12))
+                some = rng.sample(some, min(len(some), rng.choice([0, 1, 2])))
+                steps.append({"set": [name, [one.id for one in some]]})
+                getattr(form, name).set(env[several[name][0]].union(*some))
+            elif found := choose(["name", "type", "list_price", *relations, *values]):
+                name, value, given = found
+                steps.append({"set": [name, value]})
+                setattr(form, name, given)
+            continue
+        lines, rows = getattr(form, of), form._values[of]
+        where = rng.random()
+        if where < 0.5 or not rows:
+            last = max((row["sequence"] for row in rows.to_list_of_vals()), default=None) if of == "attribute_line_ids" and rows else None
+            steps.append({"add": [of, None]})
+            with lines.new() as line:
+                if last is not None:
+                    line.sequence = last + 1
+                change(line, len(rows))
+        elif where < 0.8:
+            at = rng.randrange(len(rows))
+            with lines.edit(at) as line:
+                change(line, at)
+        else:
+            at = rng.randrange(len(rows))
+            steps.append({"drop": [of, at]})
+            lines.remove(at)
+    if not form.name:
+        steps.append({"set": ["name", "Given last"]})
+        form.name = "Given last"
+
+
+def write_product(product, context, company):
+    steps = []
+
+    def act():
+        form = Form(alone(product).with_context(allowed_company_ids=company.ids, **context), view="product.product_template_only_form_view")
+        sold(form, company, steps)
+        env.cr.flush()
+        env.invalidate_all()
+        return form.save().id
+
+    on = {"model": "product.template", "context": context, "company": company.id, **({"id": product.id} if product else {})}
+    return attempt(act, ["form", on, steps], not product)
+
+
 companies = env.user.company_ids if user != 1 else env["res.company"].sudo().search([])
 companies = companies.filtered(lambda company: env["account.journal"].sudo().search_count([("company_id", "=", company.id)]))
 if os.environ.get("FORM_MODEL") == "account.payment":
@@ -495,6 +656,15 @@ elif os.environ.get("FORM_MODEL") == "res.partner":
         for partner in [env["res.partner"].browse(made or ()), rng.choice(list(there_in(company)))]:
             if partner and rng.random() < 0.6:
                 write_contact(partner, rng.choice(RANKS), company)
+elif os.environ.get("FORM_MODEL") == "product.template":
+    there = env["product.template"].sudo().search([], order="id").with_env(env)
+    there_in = lambda company: there.exists().filtered(lambda product: not product.sudo().company_id or product.sudo().company_id == company)
+    for _ in range(int(os.environ["FORM_CASES"])):
+        company = rng.choice(list(companies))
+        made = write_product(env["product.template"], {}, company)
+        for product in [env["product.template"].browse(made or ()).exists(), rng.choice(list(there_in(company)))]:
+            if product and rng.random() < 0.6:
+                write_product(product, {}, company)
 else:
     there = env["account.move"].sudo().search([("company_id", "in", companies.ids)], order="id").with_env(env)
     for _ in range(int(os.environ["FORM_CASES"])):

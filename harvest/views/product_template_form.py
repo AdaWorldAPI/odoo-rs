@@ -43,6 +43,12 @@ class IrUiView(models.Model):
             bool(line.get('base') != 'standard_price' or line.get('compute_price') != 'formula'),
             bool(line.get('is_pricelist_required')),
             bool(product.get('product_variant_count') < 2),
+            bool(line.get('compute_price') != 'fixed' or not line.get('product_uom_name')),
+            bool(line.get('compute_price') != 'formula' or line.get('base') != 'pricelist'),
+            bool(line.get('base') != 'pricelist'),
+            bool(line.get('compute_price') == 'formula' and line.get('base') == 'pricelist'),
+            bool(line.get('compute_price') != 'formula' or line.get('base') == 'standard_price'),
+            bool(line.get('compute_price') != 'formula' or line.get('base') != 'standard_price'),
         ]
 
     def _form_domain_of_product(self, number, line, product, context):
@@ -60,6 +66,14 @@ class IrUiView(models.Model):
             return []
         if number == 6:
             return [('attribute_id', '=', line.get('attribute_id'))]
+        if number == 7:
+            return (line.get('company_id') and ['|', ('company_id', '=', False), ('company_id', 'parent_of', [line.get('company_id')])] or ['|', ('company_id', '=', False), ('company_id', 'parent_of', '')]) + []
+        if number == 8:
+            return (line.get('company_id') and ['|', ('company_id', '=', False), ('company_id', 'parent_of', [line.get('company_id')])] or ['|', ('company_id', '=', False), ('company_id', 'parent_of', '')]) + [('product_tmpl_id', '=', line.get('product_tmpl_id'))]
+        if number == 9:
+            return [('id', '!=', line.get('pricelist_id'))]
+        if number == 10:
+            return (line.get('company_id') and [('company_id', 'in', [line.get('company_id')] + [False])] or [('company_id', '=', False)]) + []
         return []
 
     def _form_context_of_product(self, of, name, line, product, context):

@@ -30,10 +30,12 @@ fn every_placed_method_has_an_arm() {
 #[test]
 fn an_address_is_the_method_that_the_name_is() {
     let mut seen = BTreeMap::new();
+    let mut models = BTreeSet::new();
     let mut of_all = 0;
     for (on, identity, method) in behaviour::placed() {
         let address = behaviour::address(method.model, method.name).expect("it has a place");
         assert_eq!(address >> 16, u32::from(on));
+        models.insert(method.model);
         assert!(address & 0xFFFF >= 0xF800, "{identity}");
         let found = behaviour::method(address).expect("a method stands there");
         assert_eq!(found.name, method.name);
@@ -46,8 +48,13 @@ fn an_address_is_the_method_that_the_name_is() {
         }
     }
     assert_eq!(
-        (behaviour::placed().count(), of_all, seen.len()),
-        (12_388, 9052, 12_296)
+        (
+            behaviour::placed().count(),
+            models.len(),
+            of_all,
+            seen.len()
+        ),
+        (12_571, 91, 9143, 12_478)
     );
 }
 

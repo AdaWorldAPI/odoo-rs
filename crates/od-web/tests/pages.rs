@@ -158,6 +158,8 @@ async fn a_form_is_for_those_who_may_act() {
         "/forms/1/supplier-payments/3",
         "/forms/1/customer-contacts/new",
         "/forms/1/customer-contacts/3",
+        "/forms/1/customer-products/new",
+        "/forms/1/customer-products/2",
     ] {
         let away = StatusCode::SERVICE_UNAVAILABLE;
         assert_eq!(site.get(uri, &acts).await.status, away, "{uri}");
@@ -180,8 +182,8 @@ async fn a_form_is_for_those_who_may_act() {
     for uri in [
         "/forms/1/nonsense/new",
         "/forms/1/customers/x",
-        // Products are not made or changed here.
-        "/forms/1/customer-products/new",
+        // A variant is made by its product.
+        "/forms/1/customer-variants/new",
     ] {
         let answer = site.get(uri, &acts).await;
         assert_eq!(answer.status, StatusCode::NOT_FOUND, "{uri}");
@@ -393,6 +395,51 @@ async fn a_new_contact_is_filled_in_and_checked() {
     for told in ["ATU12345676", "Lager", "Muster"] {
         assert!(page.body.contains(told), "{told}: {}", page.body);
     }
+}
+
+/// A new product is filled in, with a price of its own for a time. What the time is, is said
+/// on the clock of the user, and Odoo refuses one that ends before it begins.
+#[tokio::test]
+async fn a_new_product_is_filled_in_and_checked() {
+    let Ok(database) = std::env::var("OD_WEB_TEST_DATABASE") else {
+        eprintln!("SKIP: OD_WEB_TEST_DATABASE is not set");
+        return;
+    };
+    const NEW: &str = "/forms/1/customer-products/new";
+    let site: &'static Site = Box::leak(Box::new(Site::new(&database, "books=2+act")));
+    let session = site.session(&["books"]).await;
+    let page = site.get(NEW, &session).await;
+    assert_eq!(page.status, StatusCode::OK, "{}", page.body);
+    let (state, names) = held(&page.body);
+    for name in ["name", "sale_ok", "type", "list_price", "barcode"] {
+        assert!(names.contains(&name), "{name}: {names:?}");
+    }
+    // The first tab is open.
+    let (above, _) = page.body.split_once("name=\"list_price\"").unwrap();
+    assert!(!above.contains("<details class=\"lines\""), "{above}");
+    let send = |body: String| site.send(NEW, &session, "same-origin", body);
+    let filled = "name=Kanne&sale_ok.is=&sale_ok=on&list_price=12%2C5";
+    let filled = format!("{filled}&press=add%3Apricelist_rule_ids%3A");
+    let sent = web_login::urlencode(&state);
+    let page = send(format!("state={sent}&{filled}")).await;
+    assert_eq!(page.status, StatusCode::OK, "{}", page.body);
+    let (state, names) = held(&page.body);
+    let (start, end) = (
+        names.iter().find(|name| name.ends_with(".date_start")),
+        names.iter().find(|name| name.ends_with(".date_end")),
+    );
+    let (start, end) = (start.expect("a start"), end.expect("an end"));
+    assert!(page.body.contains("datetime-local"), "{}", page.body);
+    let sent = web_login::urlencode(&state);
+    let begins = format!("{start}=2027-07-01T08%3A30");
+    let page = send(format!("state={sent}&{begins}")).await;
+    assert!(page.body.contains("2027-07-01T08:30"), "{}", page.body);
+    let (state, _) = held(&page.body);
+    let sent = web_login::urlencode(&state);
+    let page = send(format!("state={sent}&{end}=2027-06-01T08%3A30&save=1")).await;
+    assert_eq!(page.status, StatusCode::OK, "{}", page.body);
+    assert!(page.body.contains("role=\"alert\""), "{}", page.body);
+    assert!(page.body.contains("Kanne"), "{}", page.body);
 }
 
 /// Odoo has an electronic invoice for a move that is posted, and a draft has no number

@@ -34,6 +34,8 @@ for code in sorted(row["code"] for row in langs):
             rows[f"month.{width}.{month}"] = name
         for day, name in sorted(locale.days["format"][width].items()):
             rows[f"day.{width}.{day}"] = name
+    for half in ("am", "pm"):
+        rows[f"period.abbreviated.{half}"] = locale.day_periods["format"]["abbreviated"][half]
     rows["date.short"] = locale.date_formats["short"].pattern
     rows["time.medium"] = locale.time_formats["medium"].pattern
     for what, text in rows.items():

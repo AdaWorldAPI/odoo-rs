@@ -5,7 +5,9 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 
 use od_orm::{Answer, Function, Store};
-use ruff_python_polyfill::{builtins, format, iter, ops, Args, Ctx, Dict, Exc, Records, Value, R};
+use ruff_python_polyfill::{
+    builtins, format, iter, ops, Args, Ctx, DateTime, Dict, Exc, Records, Value, R,
+};
 
 use crate::files;
 
@@ -94,18 +96,6 @@ fn ask_vies(_: &Store, ctx: &Ctx, _: &Records, _: Args) -> R {
     }
 }
 
-/// What the context has under this name, or `None`.
-fn of_context(records: &Records, name: &str) -> Value {
-    let known = records.env.context.get(&Value::str(name));
-    known.cloned().unwrap_or(Value::None)
-}
-
-/// What the company of a session has set for new records.
-fn of_company(ctx: &Ctx, records: &Records, field: &'static str) -> R {
-    let company = ops::attr(ctx, &Value::Env(Rc::clone(&records.env)), "company")?;
-    ops::attr(ctx, &company, field)
-}
-
 /// The answers, by method.
 pub(crate) fn answers() -> BTreeMap<&'static str, Answer> {
     [
@@ -116,28 +106,6 @@ pub(crate) fn answers() -> BTreeMap<&'static str, Answer> {
         ("_get_error_info", crate::qweb::failed),
         ("_generate_code", crate::qweb::forbidden),
         ("get_wkhtmltopdf_state", |_, _, _, _| Ok(Value::str("ok"))),
-        ("default ir.attachment.company_id", |_, ctx, records, _| {
-            ops::attr(ctx, &Value::Env(Rc::clone(&records.env)), "company")
-        }),
-        // `self.env['res.partner.category'].browse(self.env.context.get('category_id'))`
-        ("default res.partner.category_id", |_, ctx, records, _| {
-            let env = Value::Env(Rc::clone(&records.env));
-            let tags = ops::getitem(ctx, &env, &Value::str("res.partner.category"))?;
-            let given = Args::new().pos(of_context(records, "category_id"));
-            ops::call_method(ctx, &tags, "browse", given)
-        }),
-        ("default res.partner.tz", |_, _, records, _| {
-            Ok(of_context(records, "tz"))
-        }),
-        ("default snailmail.letter.color", |_, ctx, records, _| {
-            of_company(ctx, records, "snailmail_color")
-        }),
-        ("default snailmail.letter.cover", |_, ctx, records, _| {
-            of_company(ctx, records, "snailmail_cover")
-        }),
-        ("default snailmail.letter.duplex", |_, ctx, records, _| {
-            of_company(ctx, records, "snailmail_duplex")
-        }),
         // `_lang_get` of `res_partner.py`.
         ("selection res.partner.lang", |_, ctx, records, _| {
             let env = Value::Env(Rc::clone(&records.env));
@@ -160,26 +128,6 @@ pub(crate) fn answers() -> BTreeMap<&'static str, Answer> {
             |_, ctx, records, _| {
                 let records = Value::Records(Rc::new(records.clone()));
                 ops::call_method(ctx, &records, "_domain_pricelist_rule_ids", Args::new())
-            },
-        ),
-        // `len(self._fields['invoice_edi_format']._description_selection(self.env))`
-        (
-            "default res.partner.display_invoice_edi_format",
-            |_, ctx, records, _| {
-                let env = Value::Env(Rc::clone(&records.env));
-                let fields = ops::attr(ctx, &Value::Records(Rc::new(records.clone())), "_fields")?;
-                let field = ops::getitem(ctx, &fields, &Value::str("invoice_edi_format"))?;
-                let all = Args::new().pos(env);
-                let all = ops::call_method(ctx, &field, "_description_selection", all)?;
-                builtins::call(ctx, "len", Args::new().pos(all))
-            },
-        ),
-        (
-            "default res.partner.display_invoice_template_pdf_report_id",
-            |_, ctx, records, _| {
-                let name = "_default_display_invoice_template_pdf_report_id";
-                let records = Value::Records(Rc::new(records.clone()));
-                ops::call_method(ctx, &records, name, Args::new())
             },
         ),
         ("_prepare_html", files::whole),
@@ -307,6 +255,37 @@ fn format_date(_: &Store, _: &Ctx, args: Args) -> R {
     }
 }
 
+/// The name of a time zone as PostgreSQL has it. `pytz` does not mind its case
+/// either.
+fn zone_named(store: &Store, _: &Ctx, args: Args) -> R {
+    let name = args.pos.into_iter().next().unwrap_or(Value::None);
+    let sql = "SELECT name FROM pg_timezone_names WHERE lower(name) = lower(%s) LIMIT 1";
+    let rows = store.ask(sql, &Value::list(vec![name]))?;
+    Ok(rows.into_iter().flatten().next().unwrap_or(Value::None))
+}
+
+/// What the clock of a zone shows at a time of UTC.
+fn wall_time(store: &Store, _: &Ctx, args: Args) -> R {
+    let sql = "SELECT to_char((%s::timestamp AT TIME ZONE 'UTC') AT TIME ZONE %s, 'YYYY-MM-DD HH24:MI:SS.US')";
+    let rows = store.ask(sql, &Value::list(args.pos.to_vec()))?;
+    match rows.into_iter().flatten().next() {
+        Some(Value::Str(time)) => Ok(Value::DateTime(DateTime::parse(&time)?.into())),
+        other => Err(Exc::not_lowered(format!("the wall time {other:?}"))),
+    }
+}
+
+/// `babel.dates.format_datetime(time, pattern, locale=locale)`.
+fn formatted_time(_: &Store, _: &Ctx, args: Args) -> R {
+    match &args.pos[..] {
+        [Value::DateTime(time), Value::Str(pattern), Value::Str(locale)] => {
+            Ok(Value::str(crate::locale::time(time, pattern, locale)?))
+        }
+        other => Err(Exc::not_lowered(format!(
+            "babel's format_datetime() of {other:?}"
+        ))),
+    }
+}
+
 /// `format_list(env, items, style, lang_code)`, as Odoo's: in the language of
 /// the environment, and in the standard style where the language has not the
 /// one that is asked for.
@@ -365,6 +344,17 @@ fn uuid(store: &Store, _: &Ctx, _: Args) -> R {
     drawn.ok_or_else(|| Exc::not_lowered("a random number"))
 }
 
+/// `random.randint(a, b)`, drawn by the database as well.
+fn randint(store: &Store, _: &Ctx, args: Args) -> R {
+    let [Value::Int(from), Value::Int(to)] = args.pos[..] else {
+        return Err(Exc::type_error("randint() takes two whole numbers"));
+    };
+    let sql = format!("SELECT {from} + floor(random() * ({to} - {from} + 1))::bigint");
+    let rows = store.ask(&sql, &Value::list(Vec::new()))?;
+    let drawn = rows.into_iter().flatten().next();
+    drawn.ok_or_else(|| Exc::not_lowered("a random number"))
+}
+
 /// `werkzeug.datastructures.iter_multi_items(mapping)`: each key with its value,
 /// with each of them where there is a list, and pairs as they are.
 fn multi_items(_: &Store, _: &Ctx, args: Args) -> R {
@@ -398,6 +388,9 @@ pub(crate) fn functions(offline: bool) -> BTreeMap<&'static str, Function> {
         ),
         ("babel.dates.format_date", format_date),
         ("odoo.tools.misc.babel_locale_parse", locale_of),
+        ("odoo_rs.zone_named", zone_named),
+        ("odoo_rs.wall_time", wall_time),
+        ("odoo_rs.formatted_time", formatted_time),
         ("odoo.tools.format_list", format_list),
         ("odoo_rs.template_key", crate::qweb::template_key),
         ("odoo_rs.template_text", crate::qweb::template_text),
@@ -423,6 +416,7 @@ pub(crate) fn functions(offline: bool) -> BTreeMap<&'static str, Function> {
             crate::mail::message_id,
         ),
         ("uuid.uuid4", uuid),
+        ("random.randint", randint),
         ("odoo_rs.pdf_with", files::with),
         ("odoo_rs.pdf_files", files::within),
         ("mimetypes.guess_type", files::kind_by_name),

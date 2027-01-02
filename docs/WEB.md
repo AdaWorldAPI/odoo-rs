@@ -80,7 +80,7 @@ buttons of a payment.
 every state, for firms with addresses, bank accounts and tags, and for products of each type
 with variants and prices.
 
-Not here yet: to make or change a product, the receipt of a payment, pictures with
+Not here yet: the receipt of a payment, pictures with
 the code to pay with among them, and the counts that lead to other lists.
 
 ## Buttons
@@ -123,7 +123,7 @@ A form is taken only when the browser says that it is from a page of this server
 
 The log has who pressed what on which move and how that ended, by numbers only.
 
-## New moves, payments and contacts, and editing
+## New moves, payments, contacts and products, and editing
 
 "Neu" above a list and "Bearbeiten" beside the buttons open the form of a move
 (`GET /forms/<company>/<list>/new` or `/<id>`), with the document as it is kept on the
@@ -165,6 +165,18 @@ compiled, where the database has that addon. A telephone number is written as Od
 it. No server is asked: not the one of the EU whether a tax number exists, nor Odoo's
 whether the contact is in the Peppol network. Not here yet: the bank accounts and the picture of a
 contact, which stay as they are.
+
+A product has the form of Odoo as well (`harvest/views/product_template_form.*`), with its
+attributes and its prices as lines; `FORM_MODEL=product.template` compares it with Odoo. The
+tab that is open there stands above them. A change of the attributes makes, keeps, archives
+or deletes variants as Odoo does, which tries to delete one first and archives it where
+something still leads to it. A time, as from when to when a price holds, is asked for and
+shown on the clock of the user; the zones are those of PostgreSQL. A description that is
+there in several languages keeps its translations: `BaseString.write` finds the terms that
+stay or are nearly the same (`harvest/registry/terms.py`, and Python's `difflib` in
+`vendor/python/close.py`), for HTML as tidy as Odoo's editor leaves it. Any other is refused.
+Not here yet: the picture of a product and its star. A price for a variant that the same
+change deletes is refused here by the database, and in Odoo because the variant is not there.
 
 Odoo's client reads the whole form again after it is written, which computes some values
 earlier. So where a bank account of the contact got no other value, who wrote it last can
@@ -289,6 +301,9 @@ translated names.
 
 ## Limits
 
+- Odoo's client reads a form again in the transaction that saves it, which computes some
+  values before others. Bank accounts of a contact can then say that the user changed them
+  though nothing in them is another value. Here nothing is read again, so they do not.
 - Where Odoo opens another window after a button, as the one that offers to post the
   bills of a vendor without asking, the page only says so.
 - Everybody with a role is the same user in Odoo, also in the chatter.

@@ -107,6 +107,14 @@ struct List {
 }
 
 impl List {
+    /// A form of its own hides none of its fields that way.
+    fn aside(&self, is_filled_in: bool) -> &[usize] {
+        match is_filled_in && !self.edits.is_empty() {
+            true => &[],
+            false => &self.aside,
+        }
+    }
+
     fn columns(&self, is_filled_in: bool) -> &[Stands] {
         match is_filled_in && !self.edits.is_empty() {
             true => &self.edits,
@@ -132,6 +140,9 @@ struct Layout {
     #[serde(default)]
     address: Vec<String>,
     more: Vec<(Json, String, Vec<Stands>)>,
+    /// Whether the first of these is the tab that is open.
+    #[serde(default)]
+    opens: bool,
     /// The numbers of it that are shown as amounts: the field of their currency, and
     /// whether they keep their own digits.
     #[serde(default)]
@@ -195,7 +206,8 @@ pub enum Step {
 #[derive(Debug, Clone)]
 enum Held {
     One(Value),
-    /// The ids of a relation, and those that are stored.
+    /// The ids of a relation, and those that are stored. Below zero is a line of the form
+    /// that is not stored yet, by the number of its key.
     Many(Vec<i64>, Vec<i64>),
     /// The lines, and the ids of those that are stored.
     Lines(Vec<(Key, Sheet)>, Vec<i64>),
@@ -225,6 +237,18 @@ impl Key {
             Self::Id(id) => id.to_string(),
             Self::New(name) => name.clone(),
         }
+    }
+}
+
+fn new_key(number: i64) -> Key {
+    Key::New(format!("virtual_{number}"))
+}
+
+/// The number of such a key.
+fn number_of(key: &Value) -> Option<i64> {
+    match key {
+        Value::Str(key) => key.strip_prefix("virtual_")?.parse().ok(),
+        _ => None,
     }
 }
 
@@ -315,6 +339,8 @@ pub struct Page {
     pub totals: Vec<Total>,
     /// What Odoo has in a tab of its own, by its caption.
     pub more: Vec<(String, Vec<Field>)>,
+    /// What of it is open at first stands above the lists.
+    pub first: Option<(String, Vec<Field>)>,
     /// What a field that takes a name offers: [`Input::Find`] has the number of a list.
     pub offers: Vec<Vec<String>>,
     /// What Odoo says about the last change.
@@ -770,7 +796,10 @@ impl<'a> Form<'a> {
                 Held::Many(ids, given) => {
                     let mut commands = Vec::new();
                     for id in ids.iter().filter(|id| !given.contains(id)) {
-                        commands.push(command(4, Value::Int(*id), Value::Int(0)));
+                        commands.push(match id {
+                            ..0 => command(0, new_key(-id).value(), Value::dict(Dict::default())),
+                            _ => command(4, Value::Int(*id), Value::Int(0)),
+                        });
                     }
                     for id in given.iter().filter(|id| !ids.contains(id)) {
                         commands.push(command(3, Value::Int(*id), Value::Int(0)));
@@ -792,7 +821,11 @@ impl<'a> Form<'a> {
                         }
                         if !line.changed.is_empty() {
                             let values = self.values(list, line, what)?;
-                            commands.push(command(1, id, Value::dict(values)));
+                            // Where only what nobody saves has changed, Odoo's client
+                            // sends nothing.
+                            if !matches!(what, For::Save) || !values.map.is_empty() {
+                                commands.push(command(1, id, Value::dict(values)));
+                            }
                         }
                     }
                     for id in given {
@@ -880,10 +913,15 @@ impl<'a> Form<'a> {
                     _ => (Vec::new(), Vec::new()),
                 };
                 for command in iter(value)?.collect()? {
-                    let (what, parts) = told_command(&command)?;
+                    let (what, mut parts) = told_command(&command)?;
+                    if let Some(new) = parts.first_mut() {
+                        if let Some(number) = number_of(new) {
+                            *new = Value::Int(-number);
+                        }
+                    }
                     match (what, &parts[..]) {
-                        (4, [Value::Int(id), ..]) if !ids.contains(id) => ids.push(*id),
-                        (4, [Value::Int(_), ..]) => {}
+                        (0 | 4, [Value::Int(id), ..]) if !ids.contains(id) => ids.push(*id),
+                        (0 | 1 | 4, [Value::Int(_), ..]) => {}
                         (2 | 3, [Value::Int(id), ..]) => ids.retain(|known| known != id),
                         _ => return Err(wrong(&format!("the command {command:?} for {name}"))),
                     }
@@ -945,7 +983,7 @@ impl<'a> Form<'a> {
     }
 
     fn new_key(&self, more: usize) -> Key {
-        Key::New(format!("virtual_{}", self.made + more + 1))
+        new_key((self.made + more + 1) as i64)
     }
 
     /// The model of the lines, in the context that the view gives them.
@@ -1112,6 +1150,9 @@ impl<'a> Form<'a> {
                 }
                 let of = self.head.has(name).ok_or_else(|| refused(name))?;
                 let value = self.given(of, value)?;
+                if has_all(&self.sheet, name, &value) {
+                    return Ok(());
+                }
                 put(&mut self.sheet, name, value);
                 self.onchange(Some(name))
             }
@@ -1122,9 +1163,12 @@ impl<'a> Form<'a> {
                 }
                 let level = &self.lists[&**list];
                 let of = level.has(name).ok_or_else(|| refused(name))?;
-                put(&mut line, name, self.given(of, value)?);
-                let line = self.line_onchange(list, &key, line, Some(name), None)?;
-                self.sheet.lines_mut(list)?[*at].1 = line;
+                let value = self.given(of, value)?;
+                if !has_all(&line, name, &value) {
+                    put(&mut line, name, value);
+                    let line = self.line_onchange(list, &key, line, Some(name), None)?;
+                    self.sheet.lines_mut(list)?[*at].1 = line;
+                }
                 self.after_line(list, *at)
             }
             Step::Add(list, kind) => {
@@ -1213,6 +1257,16 @@ fn env_of(records: &Value) -> R<Rc<ruff_python_polyfill::Env>> {
     match records {
         Value::Records(records) => Ok(Rc::clone(&records.env)),
         _ => Err(wrong("records")),
+    }
+}
+
+/// Whether these records are those that a relation has: to choose them again, in whatever
+/// order, changes nothing.
+fn has_all(sheet: &Sheet, name: &str, value: &Held) -> bool {
+    let set = |ids: &[i64]| ids.iter().copied().collect::<BTreeSet<_>>();
+    match (sheet.held.get(name), value) {
+        (Some(Held::Many(has, _)), Held::Many(given, _)) => set(has) == set(given),
+        _ => false,
     }
 }
 
@@ -1431,6 +1485,12 @@ impl Form<'_> {
                 named,
                 || Ok(Value::None),
             ),
+            ("datetime", Value::Str(time)) => {
+                let time = ruff_python_polyfill::DateTime::parse(time)?;
+                read::show_value(self.session, &Value::DateTime(time.into()), named, || {
+                    Ok(Value::None)
+                })
+            }
             ("html", value) => crate::wizard::html2plain(self.session, value),
             (_, value) => read::show_value(self.session, value, named, || {
                 Ok(match sheet.one(&named.currency) {
@@ -1440,6 +1500,33 @@ impl Form<'_> {
                     _ => Value::None,
                 })
             }),
+        }
+    }
+
+    /// A time of UTC as the clock of the user shows it, which a browser asks for without
+    /// the seconds, or the other way round, as Odoo stores it.
+    fn clock(&self, time: &str, shown: bool) -> R<String> {
+        let session = self.session;
+        let env = Value::Env(env_of(&self.record)?);
+        let zone = ops::attr(&session.ctx, &ops::attr(&session.ctx, &env, "user")?, "tz")?;
+        let zone = match zone.truthy() {
+            true => zone,
+            false => Value::str("UTC"),
+        };
+        let (sql, of) = match shown {
+            true => (
+                "SELECT to_char((%s::timestamp AT TIME ZONE 'UTC') AT TIME ZONE %s, 'YYYY-MM-DD\"T\"HH24:MI')",
+                [Value::str(time), zone],
+            ),
+            false => (
+                "SELECT to_char((%s::timestamp AT TIME ZONE %s) AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')",
+                [Value::str(time), zone],
+            ),
+        };
+        let rows = session.store.ask(sql, &Value::list(of.to_vec()))?;
+        match rows.into_iter().flatten().next() {
+            Some(Value::Str(time)) => Ok(time.to_string()),
+            _ => Err(wrong(time)),
         }
     }
 
@@ -1471,6 +1558,10 @@ impl Form<'_> {
                 Input::Number(said.strip_suffix(".0").map_or(said.clone(), str::to_owned))
             }
             "date" => Input::Day(said()),
+            "datetime" => Input::Moment(match said() {
+                none if none.is_empty() => none,
+                utc => self.clock(&utc, true)?,
+            }),
             "boolean" => Input::Tick(now.truthy()),
             "selection" => {
                 let is = |key: &str| matches!(&now, Value::Str(now) if **now == *key);
@@ -1632,6 +1723,11 @@ impl Form<'_> {
         for (list, level) in &mut self.lists {
             let of = &layout.lists[*list];
             name(level, &mut of.columns.iter().chain(&of.edits))?;
+            for (name, (currency, own_digits)) in &layout.money {
+                if let Some(named) = level.named.get_mut(name) {
+                    named.as_money(currency, *own_digits);
+                }
+            }
         }
         Ok(())
     }
@@ -1673,8 +1769,8 @@ impl Form<'_> {
         for of in self.stand()? {
             head.extend(self.field(of, &tests, &self.head, None, !self.fixed, &mut offers)?);
         }
-        let mut more = Vec::new();
-        for (hidden, caption, all) in &layout.more {
+        let (mut more, mut first) = (Vec::new(), None);
+        for (at, (hidden, caption, all)) in layout.more.iter().enumerate() {
             if tests.hold(hidden)? {
                 continue;
             }
@@ -1689,8 +1785,14 @@ impl Form<'_> {
                     &mut offers,
                 )?);
             }
-            if !fields.is_empty() {
-                more.push((self.said(caption), fields));
+            if fields.is_empty() {
+                continue;
+            }
+            let tab = (self.said(caption), fields);
+            if at == 0 && layout.opens {
+                first = Some(tab);
+            } else {
+                more.push(tab);
             }
         }
         let mut lists = Vec::new();
@@ -1706,13 +1808,14 @@ impl Form<'_> {
         };
         let has_more = lists
             .iter()
-            .any(|of| !of.adds.is_empty() && !layout.lists[&*of.name].aside.is_empty());
+            .any(|of| !of.adds.is_empty() && !layout.lists[&*of.name].aside(true).is_empty());
         Ok(Page {
             name: self.sheet.told("name"),
             head,
             lists,
             totals,
             more,
+            first,
             offers: offers.lists.into_iter().map(|(_, names)| names).collect(),
             warning: self.warning.take(),
             state: self.state()?,
@@ -1754,7 +1857,7 @@ impl Form<'_> {
         )?;
         let mut columns = Vec::new();
         let shown = list.columns(may).iter().enumerate();
-        for (_, of) in shown.filter(|(at, _)| self.wide || !list.aside.contains(at)) {
+        for (_, of) in shown.filter(|(at, _)| self.wide || !list.aside(may).contains(at)) {
             let Some(named) = level.named.get(&of.0) else {
                 continue;
             };
@@ -1863,7 +1966,7 @@ impl Form<'_> {
         let of_move = page
             .head
             .iter()
-            .chain(page.more.iter().flat_map(|(_, all)| all));
+            .chain(page.first.iter().chain(&page.more).flat_map(|(_, all)| all));
         for field in of_move {
             if let Some(value) = self.read_field(field, None, sent, &mut problems)? {
                 self.try_step(&Step::Set(field.name.clone(), value), field, &mut problems)?;
@@ -1943,6 +2046,9 @@ impl Form<'_> {
                 });
             }
             return match field.changed(sent.get(&field.name).map(String::as_str)) {
+                Ok(Some(Json::String(local))) if matches!(field.input, Some(Input::Moment(_))) => {
+                    Ok(Some(self.clock(&local, false)?.into()))
+                }
                 Ok(value) => Ok(value),
                 Err(_) => is(Why::Wrong(
                     sent.get(&field.name).cloned().unwrap_or_default(),
