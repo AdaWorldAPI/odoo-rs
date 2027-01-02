@@ -599,6 +599,59 @@ async fn a_payment_has_its_receipt() {
     assert!(!moves.body.contains("/receipt"), "{}", moves.body);
 }
 
+/// What could pay an invoice stands below its lines. Once added it is a payment of it, and
+/// undone it is offered again.
+#[test]
+fn a_payment_is_added_and_undone_below_the_lines() {
+    use od_invoice::lines::{can_match, Match};
+    let Ok(database) = std::env::var("OD_WEB_TEST_DATABASE") else {
+        eprintln!("SKIP: OD_WEB_TEST_DATABASE is not set");
+        return;
+    };
+    let asked = move || {
+        let mut client = postgres::Client::connect(&database, postgres::NoTls).unwrap();
+        let mut tx = client.transaction().unwrap();
+        let open = "SELECT DISTINCT i.move_id FROM account_move_line i
+                      JOIN account_move_line c USING (account_id, partner_id, company_id, parent_state)
+                      JOIN account_move m ON m.id = i.move_id AND m.move_type = 'out_invoice'
+                     WHERE m.company_id = 1 AND m.state = 'posted' AND NOT i.reconciled
+                       AND m.payment_state IN ('not_paid', 'partial') AND NOT c.reconciled
+                       AND i.balance > 0 AND c.balance < 0 ORDER BY 1 LIMIT 1";
+        let id: i32 = tx.query_one(open, &[]).unwrap().get(0);
+        let below = |tx: &mut postgres::Transaction<'_>| {
+            let mut page = opened(tx, INVOICES, id);
+            let tab = page.tabs.swap_remove(0);
+            let paid = tab.totals.into_iter().filter_map(|total| total.paid);
+            let partials: Vec<i32> = paid.map(|paid| paid.partial).collect();
+            let offers = tab.outstanding.map_or(Vec::new(), |all| all.lines);
+            (partials, offers)
+        };
+        let (before, offers) = below(&mut tx);
+        let item = offers[0].item;
+        assert!(offers
+            .iter()
+            .all(|one| !one.name.is_empty() && one.opens.is_some()));
+        let has = |tx: &mut postgres::Transaction<'_>, what| {
+            can_match(tx, reader(), 1, id, what).unwrap()
+        };
+        assert!(has(&mut tx, Match::Add(item)));
+        assert!(!has(&mut tx, Match::Add(i32::MAX)) && !has(&mut tx, Match::Undo(i32::MAX)));
+        let does = |tx: &mut postgres::Transaction<'_>, what| {
+            let action = od_invoice::Action::Match { id, what };
+            od_invoice::perform(tx, reader(), &action).unwrap();
+        };
+        does(&mut tx, Match::Add(item));
+        let (after, left) = below(&mut tx);
+        let new: Vec<&i32> = after.iter().filter(|one| !before.contains(one)).collect();
+        assert_eq!(new.len(), 1, "{before:?} {after:?}");
+        assert!(!has(&mut tx, Match::Add(item)) || left.iter().any(|one| one.item == item));
+        assert!(has(&mut tx, Match::Undo(*new[0])));
+        does(&mut tx, Match::Undo(*new[0]));
+        assert_eq!(below(&mut tx), (before, offers));
+    };
+    od_invoice::with_stack(asked).unwrap();
+}
+
 /// Two lists of Odoo's menu.
 const INVOICES: &str = "account.menu_action_move_out_invoice_type";
 const BILLS: &str = "account.menu_action_move_in_invoice_type";
@@ -763,8 +816,8 @@ fn reader() -> od_invoice::Context {
     }
 }
 
-/// Whether the page of the open move `id` has an electronic invoice.
-fn electronic(tx: &mut postgres::Transaction<'_>, menu: &str, id: i32) -> bool {
+/// The page of the open move `id` in this list.
+fn opened(tx: &mut postgres::Transaction<'_>, menu: &str, id: i32) -> od_invoice::read::Page {
     use od_invoice::read;
     let names = vec!["name".to_owned(), "state".to_owned()];
     let wanted = read::Wanted {
@@ -781,5 +834,10 @@ fn electronic(tx: &mut postgres::Transaction<'_>, menu: &str, id: i32) -> bool {
     let page = read::page(tx, reader(), &wanted).unwrap_or_else(|e| panic!("{id}: {e:?}"));
     let page = page.expect("the user has the list");
     assert!(page.open.is_some(), "{id}");
-    page.electronic
+    page
+}
+
+/// Whether the page of the open move `id` has an electronic invoice.
+fn electronic(tx: &mut postgres::Transaction<'_>, menu: &str, id: i32) -> bool {
+    opened(tx, menu, id).electronic
 }

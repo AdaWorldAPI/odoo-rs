@@ -9,14 +9,16 @@ use std::time::{Duration, Instant};
 
 use od_invoice::buttons::{self, Answer, Asks};
 use od_invoice::form::{self, Came, Fills, Page as Form, Problem};
+use od_invoice::lines::{self, Match};
 use od_invoice::question::Question;
 use od_invoice::read::{self, Company, Document, Kind, Page, Printed, Wanted};
 use od_invoice::wizard::{Entry, Steps, Window as Wizard};
-use od_invoice::{ActionError, Context, Given, Hot, Kept, Near, Servers};
+use od_invoice::{Action, ActionError, Context, Given, Hot, Kept, Near, Servers};
 use postgres::{Client, IsolationLevel, NoTls, Transaction};
 use ruff_python_polyfill::Date;
 use tokio::sync::Semaphore;
 
+use crate::pages::MOVE;
 use crate::settings::Storage;
 use crate::workers::Workers;
 
@@ -114,6 +116,8 @@ fn begun(client: &mut Client) -> Result<Transaction<'_>, Failed> {
 pub enum Sent {
     /// The answer to a question, with the boxes that are ticked.
     Boxes(Given),
+    /// What a button below the lines is for: a journal item, or a partial reconciliation.
+    With(i32),
     /// A window that is filled in, by the names of its fields: to look at what follows,
     /// or to press the button of this method there.
     Wizard {
@@ -200,13 +204,25 @@ fn press_once(
         return Ok(None);
     }
     let context = Odoo::context(&mut tx, user, beside)?;
+    if let Some(Sent::With(with)) = sent {
+        let what = Match::of(name, *with).filter(|_| on == MOVE);
+        let Some(what) = what else {
+            return Ok(Some(Pressed::Gone));
+        };
+        if !lines::can_match(&mut tx, context, company, id, what)? {
+            return Ok(Some(Pressed::Gone));
+        }
+        od_invoice::perform(&mut tx, context, &Action::Match { id, what })?;
+        kept(tx)?;
+        return Ok(Some(Pressed::Done(None)));
+    }
     let has = buttons::of(&mut tx, context, company, on, id)?;
     if !has.iter().any(|button| button.name == name) {
         return Ok(Some(Pressed::Gone));
     }
     // Without the commit below the transaction is taken back.
     let answer = match sent {
-        None => None,
+        None | Some(Sent::With(_)) => None,
         Some(Sent::Boxes(boxes)) => Some(Answer::Boxes(boxes.clone())),
         Some(Sent::Wizard { fields, does }) => {
             let open = |steps| {

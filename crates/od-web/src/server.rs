@@ -14,6 +14,7 @@ use axum::Router;
 use lance_graph_contract::rbac::Operation;
 use od_invoice::buttons::Button;
 use od_invoice::form::{self, Fills};
+use od_invoice::lines::{ASSIGN, REMOVE};
 use od_invoice::read::{Kind, Wanted};
 use ogar_auth::user::AuthenticatedUser;
 use serde::Deserialize;
@@ -434,6 +435,8 @@ async fn moves(
         sees: &sees,
         receipt: found.receipt.as_deref(),
         ways: &ways,
+        adds: may(ASSIGN),
+        undoes: may(REMOVE),
         makes: found.makes && may("create"),
         changes: found.changes && may("write"),
     };
@@ -626,6 +629,9 @@ fn from_here(headers: &HeaderMap) -> bool {
 fn sent(form: &str) -> Option<Sent> {
     let mut fields: BTreeMap<String, String> = serde_urlencoded::from_str(form).ok()?;
     let answer = fields.remove("answer");
+    if let Some(with) = fields.remove("with") {
+        return with.parse().ok().map(Sent::With);
+    }
     if fields.contains_key("steps") {
         fields.remove("again");
         let does = answer;
@@ -698,16 +704,7 @@ async fn press(
         }
         // Where the lists have it.
         Pressed::Shows(id, kind) => {
-            let lists = od_invoice::menus::of_type(&kind).unwrap_or_default();
-            let shelf = |list: &String| site.conf.shelves.iter().find(|of| of.menu == *list);
-            let to = lists.iter().find_map(shelf).map(|shelf| Place {
-                shelf: shelf.key.clone(),
-                page: 1,
-                open: Some(id),
-                filters: None,
-                search: String::new(),
-                ..place.clone()
-            });
+            let to = place.of_record(&site.conf.shelves, MOVE, id, &kind);
             Ok(see(&to.map_or(back, |to| to.href())))
         }
         Pressed::Fills(window, said) => {
@@ -863,6 +860,8 @@ mod tests {
     /// A button sends nothing, and an answer says that it is one.
     #[test]
     fn an_answer_is_told_from_a_button() {
+        assert_eq!(sent("with=7"), Some(Sent::With(7)));
+        assert_eq!(sent("with=7x"), None);
         assert_eq!(sent(""), None);
         assert_eq!(sent("force_post=on"), None);
         assert_eq!(sent("answer="), Some(Sent::Boxes(Vec::new())));

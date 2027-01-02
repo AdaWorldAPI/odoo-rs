@@ -14,7 +14,7 @@
 # DOCUMENT_PDF=1 compares the documents that Odoo prints, and prints them: every
 # letter of the HTML has to be in the PDF (needs pdftotext).
 # DOCUMENT_RECEIPTS=1 compares the receipts of the payments instead.
-# DOCUMENT_BUTTONS=1 compares which buttons the form of each move has instead.
+# DOCUMENT_BUTTONS=1 compares which buttons the form of each move has instead, and its payments.
 # DOCUMENT_USER is the login of who asks, but not for mails, of
 # whom Odoo then checks what may be read. The user is let into every company.
 source "$(dirname "$0")/lib.sh"

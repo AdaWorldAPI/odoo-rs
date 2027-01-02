@@ -70,6 +70,20 @@ td a { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
 .totals tr:hover { background: none; }
 .totals .number:last-child { position: static; background: none; }
 .totals .sum { font-weight: 600; }
+/* What is said of a payment, and what could pay the rest. */
+.totals .paid summary { padding: 0; font: inherit; color: inherit; text-decoration: underline dotted; }
+.totals .paid dl, .totals .paid div { text-transform: none; letter-spacing: normal; }
+.totals .paid dl { display: grid; grid-template-columns: auto auto; gap: 2px 8px; margin: 6px 0; text-align: left; }
+.totals .paid dt { font-weight: 600; }
+.totals .paid dd { margin: 0; overflow-wrap: anywhere; }
+.totals .paid div { display: flex; gap: 8px; justify-content: flex-end; }
+.totals form { margin: 0; white-space: nowrap; }
+.totals button, .totals .paid a { padding: 3px 10px; border: 1px solid var(--accent); border-radius: 6px; background: var(--card-bg); color: var(--accent); font: inherit; text-decoration: none; cursor: pointer; }
+.outstanding caption { padding: 4px 8px; font-weight: 600; text-align: left; }
+.outstanding td, .outstanding td:first-child, .outstanding td:nth-child(2):not(.number) { min-width: 0; padding: 4px; }
+.outstanding td a { padding: 0; color: var(--accent); white-space: normal; overflow-wrap: anywhere; }
+.outstanding .number { white-space: nowrap; }
+.outstanding button { white-space: nowrap; hyphens: none; }
 
 .rail { display: flex; flex-direction: column; gap: 4px; min-height: calc(100vh - 48px); padding: 8px 4px; background: var(--card-bg); border-left: 1px solid var(--border); }
 .rail a { padding: 10px 2px; border-radius: 6px; font-size: 11px; text-align: center; text-decoration: none; overflow-wrap: anywhere; color: inherit; }

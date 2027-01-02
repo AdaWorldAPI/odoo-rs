@@ -174,6 +174,12 @@ pub enum Action {
     Reconcile(Vec<i32>),
     /// `account.move.line.remove_move_reconcile`.
     Unreconcile(Vec<i32>),
+    /// What the form of a move does with one of its payments, or with one that it offers
+    /// ([`lines::can_match`]).
+    Match {
+        id: i32,
+        what: lines::Match,
+    },
     /// The wizard for credit notes. With `anew` each move is also created once
     /// more, to be changed.
     Reverse {
@@ -610,6 +616,10 @@ impl Action {
             Self::Button { on, name, .. } => return behaviour::address(on, name),
             Self::Reconcile(_) => at::LINE_RECONCILE,
             Self::Unreconcile(_) => at::LINE_UNRECONCILE,
+            Self::Match { what, .. } => match what {
+                lines::Match::Add(_) => at::MOVE_ASSIGN,
+                lines::Match::Undo(_) => at::MOVE_REMOVE,
+            },
             Self::CreatePayment { .. } => at::PAYMENT_CREATE,
             Self::WritePayment { .. } => at::PAYMENT_WRITE,
             Self::Payment(press, _) => match press {
@@ -646,7 +656,9 @@ impl Action {
         match self {
             Self::Create { .. } => (MOVE, &[]),
             Self::Button { on, id, .. } => (on, std::slice::from_ref(id)),
-            Self::Write { id, .. } | Self::Send { id, .. } => (MOVE, std::slice::from_ref(id)),
+            Self::Write { id, .. } | Self::Send { id, .. } | Self::Match { id, .. } => {
+                (MOVE, std::slice::from_ref(id))
+            }
             Self::Post(ids)
             | Self::Reset(ids)
             | Self::Cancel(ids)
@@ -1023,6 +1035,10 @@ impl Session {
             | Action::Unreconcile(_)
             | Action::Payment(..) => {
                 act(Args::new())?;
+                Ok(ids.to_vec())
+            }
+            Action::Match { what, .. } => {
+                act(Args::new().pos(Value::Int(what.with().into())))?;
                 Ok(ids.to_vec())
             }
             Action::CreateBank { values, .. } => {

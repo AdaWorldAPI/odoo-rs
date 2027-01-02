@@ -127,12 +127,17 @@ for name in ("invoice_line_ids", "line_ids"):
     added = tuple(filter(None, field.get("aggregated_fields", "").split(",")))
     # Below its lines a tab can have what they come to, and what of that is paid.
     group = page.find(".//field[@name='tax_totals']/..")
-    totals = "False"
+    totals = outstanding = "False"
     if group is not None:
         assert [node.get("name") for node in group] == ["tax_totals", "invoice_payments_widget", "amount_residual"] and not group.get("groups")
         assert [node.get("invisible") for node in group] == [None, "not invoice_payments_widget", None]
         totals = f"not ({of_record(group.get('invisible'))})"
-    does.append(f"shown.append(({page.get('string')!r}, move.{name}.sorted(lambda line: (line.sequence, line.id)), columns, {added!r}, {totals}))\n")
+        # And beside it what else could pay them.
+        group = page.find(".//field[@name='invoice_outstanding_credits_debits_widget']/..")
+        assert len(group) == 1 and not group[0].get("invisible") and not group[0].get("groups")
+        assert not any(up.get("invisible") or up.get("groups") for up in group.iterancestors() if up is not page and page in up.iterancestors())
+        outstanding = f"has_groups({group.get('groups')!r}) and not ({of_record(group.get('invisible'))})"
+    does.append(f"shown.append(({page.get('string')!r}, move.{name}.sorted(lambda line: (line.sequence, line.id)), columns, {added!r}, {totals}, {outstanding}))\n")
     tabs += when("        ", page.get("groups"), [page.get("invisible"), field.get("invisible")], does)
 open(f"{out}/account_move_lines.py", "w").write("".join(tabs) + "        return shown\n")
 
@@ -162,7 +167,7 @@ for of_view, captions in captions_of.items():
 for language in sorted(env["res.lang"].with_context(active_test=False).search([]).mapped("code")):
     # What the templates of the client say: account_payment.xml and tax_totals.xml.
     said = {message["id"]: message["string"] for message in code_translations.get_web_translations("account", language)["messages"]}
-    for caption in ("Total", "Rounding", "Paid on", "Reversed on", "Exchange Difference"):
+    for caption in ("Total", "Rounding", "Paid on", "Reversed on", "Exchange Difference", "Add", "Unreconcile", "View", "Amount:", "Memo:", "Date:", "Journal:", "Branch:"):
         if said.get(caption, caption) != caption:
             rows["web:account", caption, said[caption]].append(language)
 with open(f"{out}/captions.tsv", "w") as f:

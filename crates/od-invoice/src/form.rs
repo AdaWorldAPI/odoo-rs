@@ -1803,7 +1803,7 @@ impl Form<'_> {
             }
         }
         let totals = match self.sheet.one("tax_totals").truthy() {
-            true => lines::totals(self.session, &self.as_totals()?)?,
+            true => lines::totals(self.session, &self.as_totals()?, false)?,
             false => Vec::new(),
         };
         let has_more = lists
