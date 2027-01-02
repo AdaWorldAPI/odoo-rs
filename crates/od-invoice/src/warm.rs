@@ -45,7 +45,7 @@ pub(crate) struct Of {
     pub(crate) company: i32,
     pub(crate) today: Date,
     pub(crate) python_minor: u8,
-    pub(crate) offline: bool,
+    pub(crate) servers: std::mem::Discriminant<crate::Servers>,
     pub(crate) installed: BTreeSet<String>,
     /// What Odoo's signals were.
     pub(crate) said: String,
@@ -64,7 +64,7 @@ impl Of {
             company,
             today: context.today,
             python_minor: context.python_minor,
-            offline: context.offline,
+            servers: std::mem::discriminant(&context.servers),
             installed: installed.clone(),
             said,
         }
@@ -110,7 +110,7 @@ mod tests {
                 user: 2,
                 today: Date::parse("2026-12-31").unwrap(),
                 python_minor: 12,
-                offline: true,
+                servers: crate::Servers::Unreachable,
                 sends: false,
                 filestore: None,
                 near: None,

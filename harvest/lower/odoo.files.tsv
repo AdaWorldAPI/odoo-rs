@@ -296,7 +296,8 @@ vendor/python/addresses.py	1295743135e82335
 vendor/python/close.py	a0e361e3a0e832ec
 vendor/python/files_small.py	87c7a941f0fa26b6
 vendor/python/iban_small.py	c14661cfa62e72fe
-vendor/python/lxml_small.py	2e9efcf11cfea875
+vendor/python/lxml_small.py	864bd2c062592606
+vendor/python/peppol_small.py	33b14343bbcd0c96
 vendor/python/phone_small.py	b601677d3befc860
 vendor/python/phone_validation.py	0d06efd12ba477e7
 vendor/python/stdnum/ad/nrt.py	7bac0719f4a41c49
@@ -407,4 +408,5 @@ vendor/python/terms_small.py	576c87e9ae2b03b6
 vendor/python/text_small.py	9e121a950c2ce0cb
 vendor/python/tools_small.py	a484fd7ef985b8da
 vendor/python/url_small.py	59dda2fbc2276028
+vendor/python/web_small.py	50bb4e7d44ae00f0
 vendor/python/zones_small.py	8945101013b4106e

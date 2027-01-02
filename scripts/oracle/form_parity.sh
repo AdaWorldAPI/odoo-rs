@@ -3,6 +3,8 @@
 # by Odoo's own stand-in for its client and by od-edit, in two clones of a database, then
 # what was refused and every table are compared. Exits 1 on a difference.
 #
+# With FORM_PEPPOL=peppol-answers a server answers whether a contact is in the Peppol network.
+#
 # usage: scripts/oracle/form_parity.sh <database> [cases] [seed]     (see lib.sh)
 # FORM_GROUPS are the groups of who does it, by default those of an accountant. With
 # FORM_RECORD what od-edit asked is written to that file, for pick_actions.py.
@@ -22,7 +24,7 @@ grep "^FILLED" "$work/odoo.log" || { tail -20 "$work/odoo.log" >&2; exit 1; }
 sed -n 's/^EDIT //p' "$work/odoo.log" >"$work/edits.ndjson"
 build_editor
 status=0
-edit "${run}_rust" "$work/edits.ndjson" --offline --take-back-ids ${FORM_RECORD:+--record "$FORM_RECORD"} >"$work/rust.log"
+edit "${run}_rust" "$work/edits.ndjson" "--${FORM_PEPPOL:-offline}" --take-back-ids ${FORM_RECORD:+--record "$FORM_RECORD"} >"$work/rust.log"
 "$ODOO_PY" "$here/edit_outcomes.py" "$work/edits.ndjson" "$work/rust.log" || status=1
 # The address of a move has a text by chance, and a value of a product a colour: what Odoo
 # and od-edit draw differs.

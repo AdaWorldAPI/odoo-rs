@@ -85,7 +85,12 @@ pub fn app(settings: Settings, http: Box<dyn OidcHttp>) -> Result<Router, String
     let login = Arc::new(login);
     let users = rights.users();
     let site = Arc::new(Site {
-        odoo: Odoo::new(settings.database, settings.filestore, settings.storage),
+        odoo: Odoo::new(
+            settings.database,
+            settings.filestore,
+            settings.storage,
+            settings.peppol_lookup,
+        ),
         login: Arc::clone(&login),
         rights,
         conf,

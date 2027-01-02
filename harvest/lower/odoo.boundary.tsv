@@ -91,8 +91,6 @@ dictfetchall	SQL	4	odoo/sql_db.py:258,odoo/sql_db.py:392	undeclared
 dumps	NOT_FOUND	1	-	undeclared
 encode	NOT_FOUND	26	-	-
 env	NOT_FOUND	1	-	undeclared
-error	NOT_FOUND	8	-	undeclared
-exception	NOT_FOUND	5	-	undeclared
 execute	SQL	55	odoo/sql_db.py:202,odoo/sql_db.py:420	-
 execute_query	ORM	34	odoo/orm/environments.py:527	-
 execute_query_dict	ORM	4	odoo/orm/environments.py:537	-
@@ -100,6 +98,7 @@ execute_values	SQL	2	odoo/sql_db.py:478	-
 exists	ORM	27	odoo/orm/models.py:5563	-
 fetch	ORM	11	odoo/orm/models.py:3780	-
 fetchall	NOT_FOUND	21	-	-
+fetched	NOT_FOUND	1	-	-
 fetchone	NOT_FOUND	14	-	-
 fields_get	BASE+ORM	18	odoo/addons/base/models/res_users.py:1321,odoo/orm/models.py:3348	-
 flush_all	ORM	9	odoo/orm/environments.py:380	undeclared
@@ -111,7 +110,6 @@ format_list	NOT_FOUND	2	-	-
 formatted_time	NOT_FOUND	1	-	-
 fragment_fromstring	NOT_FOUND	2	-	-
 generate_tracking_message_id	NOT_FOUND	4	-	-
-get	ORM	1	odoo/orm/environments.py:705	-
 getPage	NOT_FOUND	1	-	undeclared
 get_all	NOT_FOUND	1	-	undeclared
 get_records	ORM	1	odoo/orm/environments.py:817	undeclared
@@ -161,9 +159,9 @@ is_system	ORM	5	odoo/orm/environments.py:187	undeclared
 isocalendar	NOT_FOUND	1	-	undeclared
 iter_multi_items	NOT_FOUND	1	-	-
 iterfind	NOT_FOUND	1	-	undeclared
-json	NOT_FOUND	1	-	undeclared
 localize	NOT_FOUND	2	-	undeclared
 mail.mail.send_after_commit	INSTEAD	1	addons/mail/models/mail_mail.py:674	a mail stays in the queue, from which whoever sends takes it
+may_look_up	NOT_FOUND	1	-	-
 modified	ORM	2	odoo/orm/models.py:6774	-
 monotonic	NOT_FOUND	2	-	-
 new	BASE+ORM	16	odoo/addons/base/models/res_users.py:1384,odoo/orm/models.py:6458	-
@@ -176,7 +174,7 @@ phone_number	NOT_FOUND	1	-	-
 protected	ORM	1	odoo/orm/environments.py:398	undeclared
 protecting	ORM	7	odoo/orm/environments.py:402,odoo/orm/environments.py:406,odoo/orm/environments.py:410	-
 randint	NOT_FOUND	1	-	-
-refused	NOT_FOUND	22	-	-
+refused	NOT_FOUND	23	-	-
 remove_to_compute	ORM	3	odoo/orm/environments.py:460	-
 res.company._check_phonenumbers_import	INSTEAD	1	addons/account_peppol/models/res_company.py:165	what stands for the library phonenumbers is always there
 res.company.create	INSTEAD	42	addons/account/models/company.py:487,addons/account_peppol/models/res_company.py:356,addons/web/models/models.py:2234,odoo/addons/base/models/res_company.py:288	invoices change no master data

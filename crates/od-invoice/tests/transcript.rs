@@ -34,7 +34,7 @@ fn again(step: &Json) -> (String, usize) {
         filestore: None,
         near: None,
         kept: None,
-        offline: false,
+        servers: od_invoice::Servers::Unasked,
         sends: true,
     };
     let replay =

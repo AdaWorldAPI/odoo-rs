@@ -229,6 +229,23 @@ pub enum Action {
     UndoReconciliation(Vec<i32>),
 }
 
+/// Asks a server for a page: its status and its text, or why there is none.
+pub type Ask = fn(url: &str) -> Result<(u16, String), String>;
+
+/// What becomes of what Odoo asks another server.
+#[derive(Debug, Clone, Copy, Default)]
+pub enum Servers {
+    /// Such a question is an error that names the server. Whether a contact is in the
+    /// Peppol network is not asked, and it stays unchecked.
+    #[default]
+    Unasked,
+    /// The answer is that of Odoo where there is no network.
+    Unreachable,
+    /// As `Unasked`, but Odoo's Peppol server is asked about a contact this way: it is
+    /// told the number of the contact.
+    Peppol(Ask),
+}
+
 /// Who acts, and when.
 #[derive(Debug, Clone, Copy)]
 pub struct Context {
@@ -239,9 +256,8 @@ pub struct Context {
     pub python_minor: u8,
     /// Where Odoo keeps the files of this database, when they may be read.
     pub filestore: Option<&'static std::path::Path>,
-    /// Answer what Odoo asks another server as where there is no network.
-    /// Otherwise such a question is an error that names the server.
-    pub offline: bool,
+    /// What becomes of what Odoo asks another server.
+    pub servers: Servers,
     /// The hot tier that is asked before the database, for what is only read. It is
     /// the caller's to begin it with the transaction.
     pub near: Option<&'static Near>,
@@ -493,6 +509,7 @@ fn within<T: Send>(
             _ => None,
         };
         let of = of.map(|said| warm::Of::new(context, company, &installed, said));
+        host::ask_by(context.servers);
         let session = match of.as_ref().and_then(|of| warm::take(of, &database)) {
             Some(session) => session,
             None => Session::new(context, company, &installed, &database)?,
@@ -840,7 +857,7 @@ impl Session {
             today: Some(context.today),
             context: quiet,
             answers: host::answers(),
-            functions: host::functions(context.offline),
+            functions: host::functions(context.servers),
             texts: Some(i18n::text),
             clean: Some(kept),
             database: Some(Rc::clone(database)),
