@@ -54,7 +54,7 @@ fn an_address_is_the_method_that_the_name_is() {
             of_all,
             seen.len()
         ),
-        (12_571, 91, 9143, 12_478)
+        (12_572, 91, 9143, 12_479)
     );
 }
 

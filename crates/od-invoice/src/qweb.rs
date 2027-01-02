@@ -17,6 +17,8 @@ const BUNDLES: &str = include_str!("../../../harvest/qweb/bundles.tsv");
 /// Noted of a store that is asked for something by name, which no action is: why
 /// it can make no document, or `None`.
 pub(crate) const ASKED: &str = "asked by name";
+/// Noted of a store: why it makes no receipt of a payment, or nothing.
+pub(crate) const RECEIPTS: &str = "receipts";
 const NOTE: &str = "templates";
 /// Noted of a store: the templates that a database has in another language than
 /// it is asked for, as English for one that it has no translation of. Each is
@@ -183,6 +185,12 @@ pub(crate) fn template_key(store: &Store, _: &Ctx, args: Args) -> R {
         Some(why) => return Err(Exc::not_lowered(format::str(&why))),
         None => {
             return Err(Exc::not_lowered(format!("the template {key} in an action")));
+        }
+    }
+    if key.starts_with("account.report_payment_receipt") {
+        match store.noted(RECEIPTS, 0) {
+            None | Some(Value::None) => {}
+            Some(why) => return Err(Exc::not_lowered(format::str(&why))),
         }
     }
     let asked = env.context.get(&Value::str("lang"));

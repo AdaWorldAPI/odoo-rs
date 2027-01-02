@@ -80,8 +80,8 @@ buttons of a payment.
 every state, for firms with addresses, bank accounts and tags, and for products of each type
 with variants and prices.
 
-Not here yet: the receipt of a payment, pictures with
-the code to pay with among them, and the counts that lead to other lists.
+Not here yet: pictures, with the code to pay with among them, and the counts that lead to
+other lists.
 
 ## Buttons
 
@@ -205,6 +205,11 @@ file. Odoo gives that to `wkhtmltopdf`. Here no other program runs:
 `crates/od-invoice/src/print.rs` reads the HTML as a page of `ogar-doc-ir`, with the
 address in its window of the DIN 5008 letter, and `ogar-render-ferroreport` prints it.
 The content is Odoo's to the letter, the look is not.
+
+A payment has the receipt that Odoo's menu to print has for it, under the name of Odoo's
+report (`/documents/<company>/<id>/receipt?file=1`): what was paid, how, and each invoice
+with what is left of it. `DOCUMENT_RECEIPTS=1` compares those instead. An addon that changes
+payments, as one that prints checks, has no receipts here, and its invoices stay.
 
 `DOCUMENT_PDF=1 scripts/oracle/document_parity.sh <database> <its filestore>` compares the
 HTML with Odoo's, prints each document, and looks whether every letter of it is in the

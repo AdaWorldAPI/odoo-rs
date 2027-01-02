@@ -240,6 +240,9 @@ the same, also when `DOCUMENT_LANGUAGES=1` gives the moves customers in all 93
 languages by turns. Odoo gives the HTML to `wkhtmltopdf`; how it is printed here is in
 [WEB.md](WEB.md#preview-and-print).
 
+With `DOCUMENT_RECEIPTS=1` it renders the receipt of each payment instead. The 69 of three
+databases are the same, and so is every letter of their PDFs.
+
 With `DOCUMENT_USER=<login>` somebody who is not the superuser asks, on both sides,
 and Odoo's rights are checked with everything that is read. So asked, the 766
 documents of the moves of 17 companies are the same, and the 2,110 answers about

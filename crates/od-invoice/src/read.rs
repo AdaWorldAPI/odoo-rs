@@ -19,6 +19,8 @@ use crate::{form, within, Context, Done, Session, MOVE, PARTNER, PAYMENT, PRODUC
 
 /// Odoo's report of an invoice.
 const REPORT: &str = "account.account_invoices";
+/// And that of a payment.
+const RECEIPT: &str = "account.report_payment_receipt";
 
 /// A company that the user may work in.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -49,13 +51,26 @@ pub struct Listed {
     pub rows: Vec<Row>,
 }
 
-/// What stands for a move on paper.
+/// What stands for a move on paper, or for a payment.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Kind {
     Invoice,
     Proforma,
     /// The electronic invoice in the format of the customer.
     Electronic,
+    /// Of a payment, with what it paid.
+    Receipt,
+}
+
+impl Kind {
+    /// What it is of.
+    #[must_use]
+    pub fn model(self) -> &'static str {
+        match self {
+            Self::Receipt => PAYMENT,
+            Self::Invoice | Self::Proforma | Self::Electronic => MOVE,
+        }
+    }
 }
 
 /// A document, with the name that Odoo gives the file of an electronic one.
@@ -166,6 +181,8 @@ pub struct Page {
     pub buttons: Vec<Button>,
     /// Whether Odoo has an electronic invoice for the one that is open.
     pub electronic: bool,
+    /// What Odoo's menu to print calls the receipt of the payment that is open.
+    pub receipt: Option<String>,
     /// Whether the user may make moves, and change the one that is open.
     pub makes: bool,
     pub changes: bool,
@@ -237,6 +254,7 @@ pub fn page(tx: &mut Transaction<'_>, context: Context, wanted: &Wanted) -> Done
             tabs: Vec::new(),
             buttons: Vec::new(),
             electronic: false,
+            receipt: None,
             makes: false,
             changes: false,
             menus: Vec::new(),
@@ -303,6 +321,14 @@ fn open_other(
     }
     form.more.retain(|(_, fields)| !fields.is_empty());
     page.form = Some(form);
+    if model == PAYMENT {
+        let name = ops::getitem(
+            &session.ctx,
+            &report(session, RECEIPT)?,
+            &Value::str("name"),
+        )?;
+        page.receipt = Some(text(&name)?);
+    }
     if wanted.buttons {
         page.buttons = buttons::of_session(session, &found)?;
         page.changes = menu.fills() && may(session, &found, "write")?;
@@ -331,8 +357,49 @@ pub fn fills(
     })
 }
 
-/// The document of a move of the company, and [`None`] where the user may see no
-/// such move, or where it has no electronic one.
+/// Odoo's report of this name.
+fn report(session: &Session, name: &str) -> R {
+    let reports = session.records("ir.actions.report", &[]);
+    session.call(&reports, "_get_report", Args::new().pos(Value::str(name)))
+}
+
+/// What a report makes of a record.
+fn rendered(session: &Session, report: Value, id: i32, data: Dict) -> R<String> {
+    let asked = Args::new()
+        .kw("report_ref", report)
+        .kw("docids", Value::list(vec![Value::Int(id.into())]))
+        .kw("data", Value::dict(data));
+    let reports = session.records("ir.actions.report", &[]);
+    match session.call(&reports, "_render_qweb_html", asked)? {
+        Value::Tuple(parts) => text(parts.first().unwrap_or(&Value::None)),
+        given => Err(unexpected("a report", &given)),
+    }
+}
+
+/// The record that a document of this kind is of, if the user may see it there.
+fn on_paper(
+    session: &Session,
+    check: &dyn Fn(&[i32]) -> Done<()>,
+    (company, id, kind): (i32, i32, Kind),
+) -> Done<Option<Value>> {
+    let found = session.found_of(kind.model(), company, id)?;
+    if session.ids(&found)?.is_empty() {
+        return Ok(None);
+    }
+    if kind == Kind::Receipt {
+        // It tells of these too.
+        for name in ["reconciled_invoice_ids", "reconciled_bill_ids"] {
+            let moves = ops::getitem(&session.ctx, &found, &Value::str(name))?;
+            check(&session.ids(&moves)?)?;
+        }
+    } else {
+        check(&[id])?;
+    }
+    Ok(Some(found))
+}
+
+/// The document of a move of the company or of a payment, and [`None`] where the user may
+/// see no such one, or where it has no electronic one.
 pub fn document(
     tx: &mut Transaction<'_>,
     context: Context,
@@ -341,37 +408,31 @@ pub fn document(
     kind: Kind,
 ) -> Done<Option<Document>> {
     within(tx, context, Some(company), &[], |session, check| {
-        let found = session.found(company, id)?;
-        if session.ids(&found)?.is_empty() {
+        let Some(found) = on_paper(session, check, (company, id, kind))? else {
             return Ok(None);
-        }
-        check(&[id])?;
-        if kind == Kind::Electronic {
-            if !has_electronic(session, &found)? {
-                return Ok(None);
-            }
-            let asked = Args::new()
-                .kw("filetype", Value::str("ubl"))
-                .kw("allow_fallback", Value::Bool(true));
-            let given = session.act_at(&found, at::MOVE_ELECTRONIC, asked)?;
-            return Ok(electronic(&given)?);
-        }
-        let mut data = Dict::default();
-        let proforma = Value::Bool(kind == Kind::Proforma);
-        data.insert(Value::str("proforma"), proforma)?;
-        let asked = Args::new()
-            .kw("report_ref", Value::str(REPORT))
-            .kw("docids", Value::list(vec![Value::Int(id.into())]))
-            .kw("data", Value::dict(data));
-        let reports = session.records("ir.actions.report", &[]);
-        let given = session.call(&reports, "_render_qweb_html", asked)?;
-        let Value::Tuple(parts) = &given else {
-            return Err(unexpected("a report", &given).into());
         };
-        let html = parts.first().unwrap_or(&Value::None);
+        let mut data = Dict::default();
+        let name = match kind {
+            Kind::Electronic => {
+                if !has_electronic(session, &found)? {
+                    return Ok(None);
+                }
+                let asked = Args::new()
+                    .kw("filetype", Value::str("ubl"))
+                    .kw("allow_fallback", Value::Bool(true));
+                let given = session.act_at(&found, at::MOVE_ELECTRONIC, asked)?;
+                return Ok(electronic(&given)?);
+            }
+            Kind::Receipt => RECEIPT,
+            Kind::Invoice | Kind::Proforma => {
+                let proforma = Value::Bool(kind == Kind::Proforma);
+                data.insert(Value::str("proforma"), proforma)?;
+                REPORT
+            }
+        };
         Ok(Some(Document {
             name: String::new(),
-            content: text(html)?,
+            content: rendered(session, Value::str(name), id, data)?,
             missing: Vec::new(),
         }))
     })
@@ -385,8 +446,9 @@ pub struct Printed {
 }
 
 /// The document of a move as Odoo's button prints it: of the report that is the
-/// journal's or the customer's, or else Odoo's. [`None`] as for [`document`], and
-/// for an entry, of which Odoo prints nothing.
+/// journal's or the customer's, or else Odoo's. Or the receipt of a payment, as the menu
+/// prints it. [`None`] as for [`document`], for an entry, of which Odoo prints nothing, and
+/// for what is no paper.
 ///
 /// # Errors
 ///
@@ -396,43 +458,47 @@ pub fn printed(
     context: Context,
     company: i32,
     id: i32,
-    proforma: bool,
+    kind: Kind,
 ) -> Done<Option<Printed>> {
     within(tx, context, Some(company), &[], |session, check| {
-        let found = session.found(company, id)?;
-        if session.ids(&found)?.is_empty() {
+        let Some(found) = on_paper(session, check, (company, id, kind))? else {
             return Ok(None);
-        }
-        check(&[id])?;
-        let receipts = Args::new().kw("include_receipts", Value::Bool(true));
-        if !session.call(&found, "is_invoice", receipts)?.truthy() {
-            return Ok(None);
-        }
-        let send = session.records("account.move.send", &[]);
-        let given = Args::new().pos(found.clone());
-        let report = session.call(&send, "_get_default_pdf_report_id", given)?;
-        let mut data = Dict::default();
-        data.insert(Value::str("proforma"), Value::Bool(proforma))?;
-        data.insert(Value::str("report_type"), Value::str("pdf"))?;
-        let asked = Args::new()
-            .kw("report_ref", report.clone())
-            .kw("docids", Value::list(vec![Value::Int(id.into())]))
-            .kw("data", Value::dict(data));
-        let reports = session.records("ir.actions.report", &[]);
-        let given = session.call(&reports, "_render_qweb_html", asked)?;
-        let Value::Tuple(parts) = &given else {
-            return Err(unexpected("a report", &given).into());
         };
-        let html = text(parts.first().unwrap_or(&Value::None))?;
+        let mut data = Dict::default();
+        data.insert(Value::str("report_type"), Value::str("pdf"))?;
+        let report = match kind {
+            Kind::Electronic => return Ok(None),
+            Kind::Receipt => report(session, RECEIPT)?,
+            Kind::Invoice | Kind::Proforma => {
+                let receipts = Args::new().kw("include_receipts", Value::Bool(true));
+                if !session.call(&found, "is_invoice", receipts)?.truthy() {
+                    return Ok(None);
+                }
+                let proforma = Value::Bool(kind == Kind::Proforma);
+                data.insert(Value::str("proforma"), proforma)?;
+                let send = session.records("account.move.send", &[]);
+                let given = Args::new().pos(found.clone());
+                session.call(&send, "_get_default_pdf_report_id", given)?
+            }
+        };
+        let html = rendered(session, report.clone(), id, data)?;
         let format = session.call(&report, "get_paperformat", Args::new())?;
         let paper = crate::files::paper(&session.ctx, &format)?;
-        let (method, asked) = if proforma {
-            ("_get_invoice_proforma_pdf_report_filename", Args::new())
-        } else {
-            let of = Args::new().kw("report", report);
-            ("_get_invoice_report_filename", of)
+        let name = match kind {
+            // It says nothing of its file, and Odoo's server takes its own name.
+            Kind::Receipt | Kind::Electronic => {
+                let name = ops::getitem(&session.ctx, &report, &Value::str("name"))?;
+                format!("{}.pdf", text(&name)?)
+            }
+            Kind::Proforma => {
+                let method = "_get_invoice_proforma_pdf_report_filename";
+                text(&session.call(&found, method, Args::new())?)?
+            }
+            Kind::Invoice => {
+                let of = Args::new().kw("report", report);
+                text(&session.call(&found, "_get_invoice_report_filename", of)?)?
+            }
         };
-        let name = text(&session.call(&found, method, asked)?)?;
         let content = print::pdf(&html, &paper).map_err(Exc::not_lowered)?;
         Ok(Some(Printed { name, content }))
     })

@@ -203,9 +203,11 @@ harvest/qweb/account_report_invoice.py	713d81336c781bf2
 harvest/qweb/account_report_invoice_document.py	f48567bd232665e3
 harvest/qweb/account_report_invoice_document_l10n_din5008.py	dd5e7753e6a7c704
 harvest/qweb/account_report_invoice_with_payments.py	de1debac5ba94143
+harvest/qweb/account_report_payment_receipt.py	19c5b7782a3fc84f
+harvest/qweb/account_report_payment_receipt_document.py	c7e764dfa66cba71
 harvest/qweb/base_contact.py	e0e0d83ab8ff3a55
 harvest/qweb/base_contact_name.py	06a287abcf827f83
-harvest/qweb/index.py	17b6606d10d52a7c
+harvest/qweb/index.py	d2292dbece7a04ee
 harvest/qweb/l10n_din5008_external_layout_din5008.py	1c34894a41bc6476
 harvest/qweb/mail_mail_notification_layout.py	c134c5167e6a10fe
 harvest/qweb/mail_mail_notification_layout_l10n_din5008.py	63770b2fbf2c928e

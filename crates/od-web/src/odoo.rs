@@ -693,7 +693,7 @@ impl Odoo {
         user: i32,
         company: i32,
         id: i32,
-        proforma: bool,
+        kind: Kind,
     ) -> Result<Option<Printed>, Failed> {
         let beside = self.beside;
         self.turn(move |tx, near| {
@@ -705,7 +705,7 @@ impl Odoo {
                 near,
                 ..Self::context(tx, user, beside)?
             };
-            Ok(read::printed(tx, context, company, id, proforma)?)
+            Ok(read::printed(tx, context, company, id, kind)?)
         })
         .await
     }

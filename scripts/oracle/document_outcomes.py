@@ -18,7 +18,7 @@ def plain(html):
 counts, reasons = collections.Counter(), collections.Counter()
 for asked, odoo, rust in zip(*map(open, sys.argv[1:]), strict=True):
     _, _, given, _ = json.loads(asked)
-    what = f"move {given['docids'][0]}, proforma {given['data']['dict'][0][1]}"
+    what = f"{given['report_ref']} {given['docids'][0]}, {given['data']['dict']}"
     odoo, (_, _, (said, *rest)) = json.loads(odoo), json.loads(rust)
     if said == "unsupported":
         counts["unsupported"] += 1
