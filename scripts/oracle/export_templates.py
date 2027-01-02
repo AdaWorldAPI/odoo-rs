@@ -3,7 +3,7 @@
 # and what they were made of: a template that somebody changed or added to has another
 # sum, and is refused where it is met.
 #
-# Run through `odoo-bin shell` on a database with posted moves of every type.
+# Run through `odoo-bin shell` on a database with posted moves of every type and a payment.
 # TEMPLATES_OUT is the directory. The numbers that the views have in this database
 # are left out. What Odoo makes of a template in another language has other texts and
 # is the same otherwise, so those are a table, and the module asks it for them. All
@@ -119,7 +119,9 @@ for move, in env.cr.fetchall():
             print("NOT RENDERED", move, e)
 # The receipt of a payment, of each kind once.
 env.cr.execute("SELECT min(id) FROM account_payment GROUP BY payment_type, partner_type, state")
-for payment, in env.cr.fetchall():
+payments = env.cr.fetchall()
+assert payments or ADDON, "a database without a payment would leave out the receipt"
+for payment, in payments:
     payment = env["account.payment"].browse(payment)
     report = env["ir.actions.report"].with_context(allowed_company_ids=payment.company_id.ids, lang=LANGUAGE)
     report._render_qweb_html("account.report_payment_receipt", payment.ids)

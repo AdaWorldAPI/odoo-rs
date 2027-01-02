@@ -18,8 +18,11 @@ for number, move in enumerate(moves):
     env.flush_all()
     # Odoo keeps a posted move from another customer.
     env.cr.execute("UPDATE account_move SET partner_id = %s WHERE id = %s", [partner.id, move.id])
-# The payments get theirs from the other end of the languages.
-payments = env["account.payment"].search([("partner_id", "!=", False)], order="id")
+# The payments get theirs from the other end of the languages, where their receipts are
+# compared. An invoice shows nothing of them.
+payments = env["account.payment"]
+if os.environ.get("DOCUMENT_RECEIPTS"):
+    payments = payments.search([("partner_id", "!=", False)], order="id")
 for number, payment in enumerate(payments):
     partner = payment.partner_id.copy({"lang": languages[-1 - number % len(languages)], "name": payment.partner_id.name})
     env.flush_all()

@@ -517,8 +517,6 @@ fn within<T: Send>(
         let why = guard::documents(&*database, &installed, company)?;
         let why = why.map_or(Value::None, Value::str);
         session.store.note(qweb::ASKED, 0, why);
-        let receipts = guard::receipts(&installed).map_or(Value::None, Value::str);
-        session.store.note(qweb::RECEIPTS, 0, receipts);
         let done = program(&session, &check)?;
         if let (Some(of), Some(keeps)) = (of, keeps) {
             if !keeps.changed() {
@@ -575,8 +573,6 @@ fn done(database: &Rc<dyn Database>, context: Context, action: &Action) -> Done<
         session
             .store
             .note(qweb::ASKED, 0, why.map_or(Value::None, Value::str));
-        let receipts = guard::receipts(&installed).map_or(Value::None, Value::str);
-        session.store.note(qweb::RECEIPTS, 0, receipts);
     }
     let done = session.act(action)?;
     session.end()?;

@@ -139,19 +139,11 @@ pub(crate) fn products(installed: &BTreeSet<String>) -> Done<()> {
     told(&read(HARVEST, installed, own)).map_or(Ok(()), refused)
 }
 
-/// The same for a document of a move, which writes nothing.
+/// The same for a document, which writes nothing.
 fn of_documents(installed: &BTreeSet<String>) -> Vec<String> {
-    among(OF_DOCUMENTS, installed, |model, _, kind| {
-        model != PAYMENT && matches!(kind, "method" | "field")
+    among(OF_DOCUMENTS, installed, |_, _, kind| {
+        matches!(kind, "method" | "field")
     })
-}
-
-/// Why no receipt of a payment is made here besides, if there is a reason. What changes a
-/// payment changes no document of a move.
-pub(crate) fn receipts(installed: &BTreeSet<String>) -> Option<String> {
-    told(&read(OF_DOCUMENTS, installed, |model, _, kind| {
-        model == PAYMENT && matches!(kind, "method" | "field" | "computed")
-    }))
 }
 
 /// What was said of a table, and of which addons.
@@ -345,16 +337,6 @@ mod tests {
         ] {
             assert!(contacts(&installed(addon)).is_ok(), "{addon}");
         }
-    }
-
-    /// An addon that gives the receipt another title has no say in an invoice.
-    #[test]
-    fn what_changes_a_receipt_changes_no_invoice() {
-        let installed = |addon: &str| BTreeSet::from([addon.to_owned()]);
-        let title = installed("l10n_nz");
-        assert!(receipts(&title).is_some_and(|why| why.contains("_compute_payment_receipt_title")));
-        assert_eq!(of_documents(&title), [""; 0]);
-        assert_eq!(receipts(&installed("account_peppol")), None);
     }
 
     /// A contact can have the number of a move that is refused.

@@ -657,7 +657,8 @@ fn a_file_is_named_by_the_report_of_the_journal() {
         let (id, number, journal): (i32, String, i32) =
             (posted.get(0), posted.get(1), posted.get(2));
         let name = |tx: &mut postgres::Transaction<'_>| {
-            let printed = od_invoice::read::printed(tx, reader(), 1, id, Kind::Invoice);
+            let printed =
+                od_invoice::read::printed(tx, reader(), 1, id, od_invoice::read::Kind::Invoice);
             printed
                 .unwrap_or_else(|e| panic!("{id}: {e:?}"))
                 .unwrap()
