@@ -92,7 +92,33 @@
 <table class="totals">
 <tbody>
 {%- for total in tab.totals %}
-<tr{% if total.is_sum %} class="sum"{% endif %}><th scope="row">{{ total.caption }}</th><td class="number">{{ total.amount }}</td></tr>
+<tr{% if total.of.is_sum %} class="sum"{% endif %}><th scope="row">
+{%- if let Some((paid, opens, undo)) = total.paid %}<details class="paid"><summary>{{ total.of.caption }}</summary>
+<dl>{% for (caption, text) in paid.facts %}<dt>{{ caption }}</dt><dd>{{ text }}</dd>{% endfor %}</dl>
+<div>
+{%- if let Some(undo) = undo %}
+<form method="post" action="{{ undo.link.href }}"><button type="submit" name="with" value="{{ undo.with }}" data-do="{{ undo.link.address }}">{{ undo.link.caption }}</button></form>
+{%- endif %}
+{%- if let Some(opens) = opens %}
+<a href="{{ opens.href }}">{{ opens.caption }}</a>
+{%- endif %}
+</div></details>
+{%- else %}{{ total.of.caption }}{% endif %}</th><td class="number">{{ total.of.amount }}</td></tr>
+{%- endfor %}
+</tbody>
+</table>
+{%- endif %}
+{%- if let Some((all, offers)) = tab.outstanding %}
+<table class="totals outstanding">
+<caption>{{ all.caption }}</caption>
+<tbody>
+{%- for offer in offers %}
+<tr><td>{{ offer.of.day }}</td><td title="{{ offer.of.memo }}">
+{%- if let Some(opens) = offer.opens %}<a href="{{ opens.href }}">{{ opens.caption }}</a>{% else %}{{ offer.of.name }}{% endif %}</td>
+{%- if let Some(add) = offer.add %}
+<td><form method="post" action="{{ add.link.href }}"><button type="submit" name="with" value="{{ add.with }}" data-do="{{ add.link.address }}">{{ add.link.caption }}</button></form></td>
+{%- endif %}
+<td class="number">{{ offer.of.amount }}</td></tr>
 {%- endfor %}
 </tbody>
 </table>

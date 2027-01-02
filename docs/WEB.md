@@ -206,6 +206,14 @@ file. Odoo gives that to `wkhtmltopdf`. Here no other program runs:
 address in its window of the DIN 5008 letter, and `ogar-render-ferroreport` prints it.
 The content is Odoo's to the letter, the look is not.
 
+Below the lines of an invoice stands how it was paid, and what else could pay it, as in
+Odoo: payments and credit notes of the customer that are not used up, each with a button
+that adds it (`js_assign_outstanding_line`). A payment opens to what Odoo's window says of
+it, with a button that undoes it (`js_remove_outstanding_partial`) and a link to its
+record. A page sends which one with the button, and only one that the invoice has at that
+moment is taken. When they are shown, and to whom, is read from Odoo's view, and
+`DOCUMENT_BUTTONS=1` compares them for every move.
+
 A payment has the receipt that Odoo's menu to print has for it, under the name of Odoo's
 report (`/documents/<company>/<id>/receipt?file=1`): what was paid, how, and each invoice
 with what is left of it. `DOCUMENT_RECEIPTS=1` compares those instead. An addon that changes

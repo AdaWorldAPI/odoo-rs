@@ -6,7 +6,7 @@ use lance_graph_contract::rbac::Operation;
 use od_invoice::behaviour::at;
 use od_invoice::buttons::Button;
 use od_invoice::form::{self, Page as Form, Problem, Why};
-use od_invoice::lines::{self, Tab, Total};
+use od_invoice::lines::{self, Credit, Opens, Outstanding, Paid, Tab, Total, ASSIGN, REMOVE};
 use od_invoice::menus::{self, Menu};
 use od_invoice::question::{Part, Question};
 use od_invoice::read::{Company, Document, Kind, Label, Listed};
@@ -186,6 +186,26 @@ impl Place {
         href
     }
 
+    /// Where the lists have a record: a move by its type, a payment by that of its partner.
+    #[must_use]
+    pub fn of_record(&self, shelves: &[Shelf], model: &str, id: i32, kind: &str) -> Option<Self> {
+        let lists = match model {
+            MOVE => menus::of_type(kind),
+            _ => menus::of_partner_type(kind),
+        };
+        let shelf = |list: &String| shelves.iter().find(|of| of.menu == *list);
+        let lists = lists.unwrap_or_default();
+        let shelf = lists.iter().find_map(shelf)?;
+        Some(Self {
+            shelf: shelf.key.clone(),
+            page: 1,
+            open: Some(id),
+            filters: None,
+            search: String::new(),
+            ..self.clone()
+        })
+    }
+
     /// What the list is narrowed by.
     fn narrowed(&self) -> String {
         let mut part = String::new();
@@ -286,7 +306,28 @@ struct Tabbed<'a> {
     /// Each with its class.
     lines: Vec<(&'static str, Vec<Wide>)>,
     sums: Vec<Shown>,
-    totals: &'a [Total],
+    totals: Vec<Sum<'a>>,
+    outstanding: Option<(&'a Outstanding, Vec<Offer<'a>>)>,
+}
+
+/// An amount below the lines, and for a payment what is said of it, where it is shown,
+/// and where it is undone.
+struct Sum<'a> {
+    of: &'a Total,
+    paid: Option<(&'a Paid, Option<Link>, Option<Deed>)>,
+}
+
+/// What could pay an invoice, where it is shown, and where it is added.
+struct Offer<'a> {
+    of: &'a Credit,
+    opens: Option<Link>,
+    add: Option<Deed>,
+}
+
+/// A button that is for one of several things.
+struct Deed {
+    link: Link,
+    with: i32,
 }
 
 /// A cell that may be as wide as several columns.
@@ -420,13 +461,16 @@ pub struct Moves<'a> {
     /// What the receipt of the payment that is open is called.
     pub receipt: Option<&'a str>,
     pub ways: &'a [Way],
+    /// Whether somebody may add a payment to the move that is open, and undo one.
+    pub adds: bool,
+    pub undoes: bool,
     /// Whether somebody may make a move here, and change the one that is open.
     pub makes: bool,
     pub changes: bool,
 }
 
 /// A tab as a table. A section and a note are as wide as what they leave free.
-fn tabbed(tab: &Tab) -> Tabbed<'_> {
+fn tabbed<'a>(of: &Moves<'a>, tab: &'a Tab) -> Tabbed<'a> {
     let numbers: Vec<bool> = tab.columns.iter().map(is_number).collect();
     let cell = |(text, number): (&String, &bool)| Shown {
         text: text.clone(),
@@ -467,8 +511,68 @@ fn tabbed(tab: &Tab) -> Tabbed<'_> {
             .collect(),
         lines: lines.collect(),
         sums: tab.sums.iter().zip(&numbers).map(cell).collect(),
-        totals: &tab.totals,
+        totals: tab.totals.iter().map(|total| sum(of, total)).collect(),
+        outstanding: tab.outstanding.as_ref().map(|all| {
+            let offer = |credit: &'a Credit| Offer {
+                of: credit,
+                opens: opened(of, credit.opens.as_ref(), &credit.name),
+                add: deed(
+                    of,
+                    of.adds,
+                    (ASSIGN, at::MOVE_ASSIGN),
+                    credit.item,
+                    &all.adds,
+                ),
+            };
+            (all, all.lines.iter().map(offer).collect())
+        }),
     }
+}
+
+/// Where the lists have the record of a payment.
+fn opened(of: &Moves<'_>, opens: Option<&Opens>, caption: &str) -> Option<Link> {
+    let opens = opens?;
+    let to = of
+        .place
+        .of_record(of.shelves, opens.model, opens.id, &opens.kind)?;
+    Some(Link {
+        href: to.href(),
+        caption: caption.to_owned(),
+        here: false,
+        address: String::new(),
+    })
+}
+
+/// A button below the lines, where somebody may press it.
+fn deed(
+    of: &Moves<'_>,
+    may: bool,
+    (name, address): (&str, u32),
+    with: i32,
+    caption: &str,
+) -> Option<Deed> {
+    let href = of.place.deed(name).filter(|_| may)?;
+    Some(Deed {
+        link: Link {
+            href,
+            caption: caption.to_owned(),
+            here: false,
+            address: shown_address(Some(address)),
+        },
+        with,
+    })
+}
+
+fn sum<'a>(of: &Moves<'_>, total: &'a Total) -> Sum<'a> {
+    let paid = total.paid.as_ref().map(|paid| {
+        let undo = paid.undo.as_deref();
+        let undo = undo.and_then(|caption| {
+            let by = (REMOVE, at::MOVE_REMOVE);
+            deed(of, of.undoes, by, paid.partial, caption)
+        });
+        (paid, opened(of, paid.opens.as_ref(), &paid.view), undo)
+    });
+    Sum { of: total, paid }
 }
 
 /// The lines of a card, as the addresses of a contact, if it has some.
@@ -501,7 +605,8 @@ fn of_card(list: &od_invoice::form::Lines) -> Option<Tabbed<'_>> {
         columns: there.iter().map(column).collect(),
         lines: list.rows.iter().map(line).collect(),
         sums: Vec::new(),
-        totals: &[],
+        totals: Vec::new(),
+        outstanding: None,
     })
 }
 
@@ -600,7 +705,7 @@ pub fn moves(theme: &str, of: &Moves<'_>) -> Rendered {
     };
     let tabs = match of.card {
         Some((_, one, _)) => one.lists.iter().filter_map(of_card).collect(),
-        None => of.tabs.iter().map(tabbed).collect(),
+        None => of.tabs.iter().map(|tab| tabbed(of, tab)).collect(),
     };
     let is_move = open_menu.is_none_or(|menu| menu.model == MOVE);
     let deeds = of.buttons.iter().filter_map(|button| {

@@ -128,6 +128,9 @@ pub mod at {
     pub const MOVE_POST: u32 = 0x0202_F90A;
     pub const MOVE_DRAFT: u32 = 0x0202_F912;
     pub const MOVE_CANCEL: u32 = 0x0202_F91A;
+    pub const MOVE_BUSINESS_DOC: u32 = 0x0202_F8F7;
+    pub const MOVE_ASSIGN: u32 = 0x0202_F90D;
+    pub const MOVE_REMOVE: u32 = 0x0202_F90E;
     pub const MOVE_ELECTRONIC: u32 = 0x0202_F940;
     pub const MOVE_SEARCH: u32 = 0x0202_FADD;
     pub const MOVE_NEEDS_XML: u32 = 0x0202_FD95;

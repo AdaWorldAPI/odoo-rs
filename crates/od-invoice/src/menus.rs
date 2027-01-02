@@ -355,6 +355,26 @@ pub fn of_type(kind: &str) -> Result<Vec<String>, String> {
     Ok(all.into_iter().map(|(_, name)| name).collect())
 }
 
+/// The lists of payments that begin with those of this type of partner.
+///
+/// # Errors
+///
+/// When the table is not one of lists.
+pub fn of_partner_type(kind: &str) -> Result<Vec<String>, String> {
+    let menus = said("en_US").map_err(|e| e.to_string())?;
+    let of = serde_json::json!(["partner_type", "=", kind]);
+    let begins = |menu: &Menu| {
+        let mut set = menu.filters.iter().filter(|filter| filter.is_set);
+        let is_of = |filter: &Filter| {
+            let terms = filter.domain.as_array();
+            terms.is_some_and(|all| all.iter().any(|term| *term == of || term["tuple"] == of))
+        };
+        menu.model == PAYMENT && set.any(is_of)
+    };
+    let menus = menus.into_iter().filter(begins);
+    Ok(menus.map(|menu| menu.name).collect())
+}
+
 /// Those that the user has, in the order of the menu.
 pub(crate) fn of_session(session: &Session) -> R<Vec<Menu>> {
     let user = ops::attr(&session.ctx, &Value::Env(session.store.env()), "user")?;
