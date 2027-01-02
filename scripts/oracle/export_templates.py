@@ -1,9 +1,9 @@
-# Writes the Python that Odoo makes of the QWeb templates of a move's document and
-# of its mails, a module each, for ruff to compile, and what they were made of: a
-# template that somebody changed or added to has another sum, and is refused where
-# it is met.
+# Writes the Python that Odoo makes of the QWeb templates of a move's document, of the
+# receipt of a payment and of the mails of a move, a module each, for ruff to compile,
+# and what they were made of: a template that somebody changed or added to has another
+# sum, and is refused where it is met.
 #
-# Run through `odoo-bin shell` on a database with posted moves of every type.
+# Run through `odoo-bin shell` on a database with posted moves of every type and a payment.
 # TEMPLATES_OUT is the directory. The numbers that the views have in this database
 # are left out. What Odoo makes of a template in another language has other texts and
 # is the same otherwise, so those are a table, and the module asks it for them. All
@@ -117,6 +117,14 @@ for move, in env.cr.fetchall():
             report._render_qweb_html("account.account_invoices", move.ids, data={"proforma": proforma})
         except Exception as e:
             print("NOT RENDERED", move, e)
+# The receipt of a payment, of each kind once.
+env.cr.execute("SELECT min(id) FROM account_payment GROUP BY payment_type, partner_type, state")
+payments = env.cr.fetchall()
+assert payments or ADDON, "a database without a payment would leave out the receipt"
+for payment, in payments:
+    payment = env["account.payment"].browse(payment)
+    report = env["ir.actions.report"].with_context(allowed_company_ids=payment.company_id.ids, lang=LANGUAGE)
+    report._render_qweb_html("account.report_payment_receipt", payment.ids)
 # What a mail is put into, and what a PDF with an electronic invoice says of itself.
 for key in LAYOUTS:
     if env.ref(key, raise_if_not_found=False):

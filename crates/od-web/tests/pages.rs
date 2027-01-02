@@ -8,12 +8,13 @@ use support::Site;
 
 /// Nobody listens there.
 const NOWHERE: &str = "host=127.0.0.1 port=1 user=odoo dbname=none connect_timeout=1";
-const PAGES: [&str; 5] = [
+const PAGES: [&str; 6] = [
     "/",
     "/moves/1/customers?page=2&open=3",
     "/documents/1/3/invoice",
     "/documents/1/3/electronic?file=1",
     "/documents/1/3/invoice?file=1",
+    "/documents/1/3/receipt?file=1",
 ];
 
 #[tokio::test]
@@ -557,6 +558,47 @@ async fn whoever_reads_may_print_what_is_posted() {
     assert_eq!(none.status, StatusCode::NOT_FOUND);
 }
 
+/// A payment has a button for its receipt, as Odoo's menu to print has, which names the
+/// invoice that was paid. A move of the same number has none.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_payment_has_its_receipt() {
+    let Ok(database) = std::env::var("OD_WEB_TEST_DATABASE") else {
+        eprintln!("SKIP: OD_WEB_TEST_DATABASE is not set");
+        return;
+    };
+    let paid = "SELECT p.id, i.name FROM account_payment p
+                  JOIN account_move__account_payment l ON l.payment_id = p.id
+                  JOIN account_move i ON i.id = l.invoice_id
+                 WHERE p.company_id = 1 AND p.partner_type = 'customer' ORDER BY p.id LIMIT 1";
+    let (id, invoice): (i32, String) = {
+        let database = database.clone();
+        let asked = move || {
+            let mut client = postgres::Client::connect(&database, postgres::NoTls).unwrap();
+            let row = client.query_one(paid, &[]).unwrap();
+            (row.get(0), row.get(1))
+        };
+        tokio::task::spawn_blocking(asked).await.unwrap()
+    };
+    let site = Site::new(&database, "books=2");
+    let session = site.session(&["books"]).await;
+    let page = format!("/moves/1/customer-payments?open={id}");
+    let page = site.get(&page, &session).await;
+    assert_eq!(page.status, StatusCode::OK, "{}", page.body);
+    let receipt = format!("/documents/1/{id}/receipt");
+    let link = format!("<a href=\"{receipt}?file=1\"");
+    assert!(page.body.contains(&link), "{}", page.body);
+    let shown = site.get(&receipt, &session).await;
+    assert_eq!(shown.status, StatusCode::OK, "{}", shown.body);
+    assert!(shown.body.contains(&invoice), "{invoice}: {}", shown.body);
+    let printed = site.get(&format!("{receipt}?file=1"), &session).await;
+    assert_eq!(printed.status, StatusCode::OK, "{}", printed.body);
+    assert!(printed.body.starts_with("%PDF"));
+    let none = site.get("/documents/1/2147483647/receipt", &session).await;
+    assert_eq!(none.status, StatusCode::NOT_FOUND);
+    let moves = site.get("/moves/1/customers?open=1", &session).await;
+    assert!(!moves.body.contains("/receipt"), "{}", moves.body);
+}
+
 /// Two lists of Odoo's menu.
 const INVOICES: &str = "account.menu_action_move_out_invoice_type";
 const BILLS: &str = "account.menu_action_move_in_invoice_type";
@@ -615,7 +657,8 @@ fn a_file_is_named_by_the_report_of_the_journal() {
         let (id, number, journal): (i32, String, i32) =
             (posted.get(0), posted.get(1), posted.get(2));
         let name = |tx: &mut postgres::Transaction<'_>| {
-            let printed = od_invoice::read::printed(tx, reader(), 1, id, false);
+            let printed =
+                od_invoice::read::printed(tx, reader(), 1, id, od_invoice::read::Kind::Invoice);
             printed
                 .unwrap_or_else(|e| panic!("{id}: {e:?}"))
                 .unwrap()

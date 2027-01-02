@@ -114,7 +114,7 @@ impl Way {
     #[must_use]
     pub fn needs(self) -> Operation<'static> {
         match self.kind {
-            Kind::Invoice | Kind::Proforma | Kind::Electronic => READ,
+            Kind::Invoice | Kind::Proforma | Kind::Electronic | Kind::Receipt => READ,
         }
     }
 }
@@ -140,9 +140,18 @@ pub const WAYS: [Way; 3] = [
     },
 ];
 
+/// The paper of a payment, which a button opens.
+pub const RECEIPT: Way = Way {
+    word: "receipt",
+    caption: "Zahlungsbeleg",
+    kind: Kind::Receipt,
+    address: None,
+};
+
 #[must_use]
 pub fn way(word: &str) -> Option<Way> {
-    WAYS.into_iter().find(|way| way.word == word)
+    let mut all = WAYS.into_iter().chain([RECEIPT]);
+    all.find(|way| way.word == word)
 }
 
 /// Where a page is: the address of what it shows.
@@ -408,6 +417,8 @@ pub struct Moves<'a> {
     pub buttons: &'a [Button],
     /// Those that only show the document, and whether they do as a file.
     pub sees: &'a [(Button, bool)],
+    /// What the receipt of the payment that is open is called.
+    pub receipt: Option<&'a str>,
     pub ways: &'a [Way],
     /// Whether somebody may make a move here, and change the one that is open.
     pub makes: bool,
@@ -608,6 +619,12 @@ pub fn moves(theme: &str, of: &Moves<'_>) -> Rendered {
             address: shown_address(button.address),
         })
     });
+    let receipt = place.open.zip(of.receipt).map(|(id, caption)| Link {
+        href: format!("/documents/{}/{id}/{}?file=1", place.company, RECEIPT.word),
+        caption: caption.to_owned(),
+        here: false,
+        address: shown_address(RECEIPT.address),
+    });
     let chosen = place.filters.as_deref();
     let all = open_menu.map_or(&[][..], |menu| &menu.filters);
     let mut filters: Vec<(u64, Vec<Narrow>)> = Vec::new();
@@ -660,7 +677,7 @@ pub fn moves(theme: &str, of: &Moves<'_>) -> Rendered {
         before: (place.page > 1).then(|| turned(place.page - 1)),
         after: of.more.then(|| turned(place.page + 1)),
         deeds: deeds.collect(),
-        sees: sees.collect(),
+        sees: sees.chain(receipt).collect(),
         make: open_menu
             .filter(|menu| of.makes && menu.fills())
             .map(|menu| to_form(place, &menu.model, None)),

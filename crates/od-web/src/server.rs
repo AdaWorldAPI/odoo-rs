@@ -432,6 +432,7 @@ async fn moves(
         tabs: &found.tabs,
         buttons: &found.buttons,
         sees: &sees,
+        receipt: found.receipt.as_deref(),
         ways: &ways,
         makes: found.makes && may("create"),
         changes: found.changes && may("write"),
@@ -766,11 +767,11 @@ async fn document(
         }
         Err(response) => return Err(framed(response)),
     };
-    let way = pages::way(&word).filter(|way| site.rights.may(&reader.who, MOVE, way.needs()));
+    let way =
+        pages::way(&word).filter(|way| site.rights.may(&reader.who, way.kind.model(), way.needs()));
     let way = way.ok_or_else(|| framed(nothing()))?;
     if as_file.file.is_some() && way.kind != Kind::Electronic {
-        let proforma = way.kind == Kind::Proforma;
-        let printed = site.odoo.printed(reader.user, company, id, proforma).await;
+        let printed = site.odoo.printed(reader.user, company, id, way.kind).await;
         let printed = printed.map_err(|e| framed(failed(&e)))?;
         let printed = printed.ok_or_else(|| framed(nothing()))?;
         // The browser shows it, and prints or keeps it by its name.

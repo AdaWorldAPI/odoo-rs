@@ -1045,6 +1045,8 @@ modules = [
     { name = "odoo_rs.qweb.account_document_tax_totals_company_currency_template", path = "harvest/qweb/account_document_tax_totals_company_currency_template.py", beside = true },
     { name = "odoo_rs.qweb.account_report_invoice", path = "harvest/qweb/account_report_invoice.py", beside = true },
     { name = "odoo_rs.qweb.account_report_invoice_document", path = "harvest/qweb/account_report_invoice_document.py", beside = true },
+    { name = "odoo_rs.qweb.account_report_payment_receipt", path = "harvest/qweb/account_report_payment_receipt.py", beside = true },
+    { name = "odoo_rs.qweb.account_report_payment_receipt_document", path = "harvest/qweb/account_report_payment_receipt_document.py", beside = true },
     { name = "odoo_rs.qweb.account_report_invoice_with_payments", path = "harvest/qweb/account_report_invoice_with_payments.py", beside = true },
     { name = "odoo_rs.qweb.account_email_template_edi_credit_note", path = "harvest/qweb/account_email_template_edi_credit_note.py", beside = true },
     { name = "odoo_rs.qweb.account_email_template_edi_credit_note_tr_TR", path = "harvest/qweb/account_email_template_edi_credit_note_tr_TR.py", beside = true },

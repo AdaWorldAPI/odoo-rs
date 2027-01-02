@@ -3550,3 +3550,4 @@ snailmail_letter::action_def::_default_of_company_id	0xF811
 snailmail_letter::action_def::_default_of_cover	0xF812
 snailmail_letter::action_def::_default_of_duplex	0xF813
 res_partner::action_def::_default_category	0xF8B3
+account_payment::action_def::_get_payment_receipt_report_values	0xF807
