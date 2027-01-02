@@ -210,6 +210,8 @@ A payment has the receipt that Odoo's menu to print has for it, under the name o
 report (`/documents/<company>/<id>/receipt?file=1`): what was paid, how, and each invoice
 with what is left of it. `DOCUMENT_RECEIPTS=1` compares those instead. An addon that changes
 payments, as one that prints checks, is refused as a whole, like any that nobody reviewed.
+One that changes what an invoice is printed with has no receipts here either: both share the
+letterhead and read the invoice.
 
 `DOCUMENT_PDF=1 scripts/oracle/document_parity.sh <database> <its filestore>` compares the
 HTML with Odoo's, prints each document, and looks whether every letter of it is in the
